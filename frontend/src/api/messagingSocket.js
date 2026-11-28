@@ -1,6 +1,8 @@
 import { Client } from "@stomp/stompjs";
 
-const websocketUrl = "ws://localhost:8080/ws";
+const apiUrl = new URL(import.meta.env.VITE_API_URL || "http://localhost:8080");
+const websocketProtocol = apiUrl.protocol === "https:" ? "wss:" : "ws:";
+const websocketUrl = `${websocketProtocol}//${apiUrl.host}/ws`;
 
 export function connectMessagingSocket({ onMessage, onStatus }) {
   const token = localStorage.getItem("token");
