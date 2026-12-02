@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "./ToastContext";
 import "./ReportUserModal.css";
 
 const reportReasons = [
@@ -11,6 +12,7 @@ const reportReasons = [
 ];
 
 function ReportUserModal({ target, onClose }) {
+  const { showToast } = useToast();
   const [contexts, setContexts] = useState([]);
   const [jobId, setJobId] = useState("");
   const [reason, setReason] = useState("");
@@ -19,7 +21,6 @@ function ReportUserModal({ target, onClose }) {
   const [contextError, setContextError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
@@ -31,7 +32,6 @@ function ReportUserModal({ target, onClose }) {
       setSubmitError("");
       setReason("");
       setDetails("");
-      setSubmitted(false);
       setLoadingContexts(true);
 
       try {
@@ -92,7 +92,8 @@ function ReportUserModal({ target, onClose }) {
         reason,
         details: details.trim(),
       });
-      setSubmitted(true);
+      showToast("Report submitted to the responsible manager.", "success");
+      onClose();
     } catch (error) {
       const status = error.response?.status;
       if (status === 401) {
@@ -108,7 +109,6 @@ function ReportUserModal({ target, onClose }) {
       } else {
         setSubmitError("We could not submit the report. Please try again.");
       }
-    } finally {
       setSubmitting(false);
     }
   }
@@ -150,12 +150,6 @@ function ReportUserModal({ target, onClose }) {
           Share a concern with the manager responsible for this work context.
         </p>
 
-        {submitted ? (
-          <div className="report-user-modal__success" role="status">
-            <p>Report submitted to the responsible manager.</p>
-            <button type="button" onClick={onClose}>Close</button>
-          </div>
-        ) : (
           <form onSubmit={handleSubmit}>
             <div className="report-user-modal__field">
               <label htmlFor="report-target">Reported coworker</label>
@@ -244,7 +238,6 @@ function ReportUserModal({ target, onClose }) {
               </button>
             </div>
           </form>
-        )}
       </section>
     </div>
   );

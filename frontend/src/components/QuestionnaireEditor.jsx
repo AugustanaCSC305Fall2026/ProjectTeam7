@@ -1,23 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "./ToastContext";
 
 const MAX_QUESTIONS = 10;
 const MAX_PROMPT_LENGTH = 250;
 
 function QuestionnaireEditor() {
+  const { showToast } = useToast();
   const [revision, setRevision] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [needsReload, setNeedsReload] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const nextDraftKey = useRef(0);
 
   const loadQuestionnaire = useCallback(async (signal) => {
     setLoading(true);
     setError("");
-    setMessage("");
     try {
       const { data } = await api.get("/manager/job/questionnaire", { signal });
       if (signal?.aborted) return;
@@ -45,7 +45,6 @@ function QuestionnaireEditor() {
     setQuestions((current) => current.map((question) =>
       question.key === key ? { ...question, ...changes } : question
     ));
-    setMessage("");
   };
 
   const moveQuestion = (index, offset) => {
@@ -55,19 +54,16 @@ function QuestionnaireEditor() {
       reordered.splice(index + offset, 0, question);
       return reordered;
     });
-    setMessage("");
   };
 
   const addQuestion = () => {
     const key = `draft-${nextDraftKey.current++}`;
     setQuestions((current) => [...current, { key, id: null, prompt: "", required: false }]);
-    setMessage("");
   };
 
   const saveQuestionnaire = async (event) => {
     event.preventDefault();
     setError("");
-    setMessage("");
     if (questions.some((question) => !question.prompt.trim())) {
       setError("Enter a prompt for every question.");
       return;
@@ -81,13 +77,20 @@ function QuestionnaireEditor() {
       });
       setRevision(data.revision);
       setQuestions(data.questions.map((question) => ({ ...question, key: question.id })));
-      setMessage(data.questions.length ? "Questionnaire saved." : "Questionnaire cleared.");
+      showToast(
+        data.questions.length ? "Questionnaire saved." : "Questionnaire cleared.",
+        "success"
+      );
     } catch (requestError) {
       const { status, data } = requestError.response ?? {};
       if (status === 409 || status === 404) {
         setNeedsReload(true);
       }
-      setError(data?.detail || "Could not save the questionnaire.");
+      if (status === 404 || status === 409 || data?.detail) {
+        setError(data?.detail || "The questionnaire changed. Reload it before saving.");
+      } else {
+        showToast("Could not save the questionnaire. Please try again.", "error");
+      }
     } finally {
       setSaving(false);
     }
@@ -98,7 +101,6 @@ function QuestionnaireEditor() {
       <h3 id="questionnaire-heading">Application questionnaire</h3>
       {loading && <p role="status">Loading questionnaire…</p>}
       {error && <p className="manager-applications__error" role="alert">{error}</p>}
-      {message && <p className="manager-applications__message" role="status">{message}</p>}
       {needsReload && !loading && (
         <button className="manager-applications__retry" type="button" onClick={() => loadQuestionnaire()}>
           Reload questionnaire
@@ -145,7 +147,6 @@ function QuestionnaireEditor() {
                     type="button"
                     onClick={() => {
                       setQuestions((current) => current.filter((item) => item.key !== question.key));
-                      setMessage("");
                     }}
                   >
                     Remove question
@@ -163,7 +164,6 @@ function QuestionnaireEditor() {
                   type="button"
                   onClick={() => {
                     setQuestions([]);
-                    setMessage("");
                   }}
                 >
                   Remove all questions

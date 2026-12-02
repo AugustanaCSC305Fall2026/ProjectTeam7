@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
 import "./SupervisorJobs.css";
 
 function SupervisorJobs() {
+  const { showToast } = useToast();
   const [jobs, setJobs] = useState([]);
   const [managers, setManagers] = useState([]);
   const [managerForm, setManagerForm] = useState({
@@ -24,7 +26,6 @@ function SupervisorJobs() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -68,7 +69,6 @@ function SupervisorJobs() {
   };
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setMessage("");
     setError("");
     setSaving(true);
 
@@ -81,7 +81,7 @@ function SupervisorJobs() {
 
       setJobs((current) => [...current, response.data]);
 
-      setMessage(`${response.data.title} was created successfully.`);
+      showToast("Job created.", "success");
 
       setForm({
         title: "",
@@ -96,7 +96,7 @@ function SupervisorJobs() {
       } else if (status === 403) {
         setError("Your account is not authorized to create jobs.");
       } else {
-        setError("Unable to create the job. Please try again.");
+        showToast("Unable to create the job. Please try again.", "error");
       }
     } finally {
       setSaving(false);
@@ -118,7 +118,6 @@ function SupervisorJobs() {
 
   const handleCreateManager = async (event) => {
     event.preventDefault();
-    setMessage("");
     setError("");
     setCreatingManager(true);
 
@@ -126,7 +125,7 @@ function SupervisorJobs() {
       const response = await api.post("/admin/managers", createManagerForm);
       setManagers((current) => [...current, response.data]);
       setCreateManagerForm({ firstName: "", lastName: "", email: "", password: "" });
-      setMessage(`${response.data.firstName} ${response.data.lastName} was created as a manager.`);
+      showToast("Manager created.", "success");
     } catch (err) {
       const status = err.response?.status;
       const code = err.response?.data?.code;
@@ -140,7 +139,7 @@ function SupervisorJobs() {
       } else if (status === 403) {
         setError("Your account is not authorized to create managers.");
       } else {
-        setError("Unable to create the manager account. Please try again.");
+        showToast("Unable to create the manager account. Please try again.", "error");
       }
     } finally {
       setCreatingManager(false);
@@ -149,7 +148,6 @@ function SupervisorJobs() {
 
   const handleManagerAssignment = async (event) => {
     event.preventDefault();
-    setMessage("");
     setError("");
     setAssigning(true);
 
@@ -169,9 +167,7 @@ function SupervisorJobs() {
         (user) => user.id === managerForm.managerId
       );
 
-      setMessage(
-        `${manager?.firstName || "Manager"} was assigned to ${response.data.title}.`
-      );
+      showToast("Manager assigned.", "success");
 
       setManagerForm({
         jobId: "",
@@ -185,7 +181,7 @@ function SupervisorJobs() {
       } else if (status === 403) {
         setError("Your account is not authorized to assign managers.");
       } else {
-        setError("Unable to assign the manager. Please try again.");
+        showToast("Unable to assign the manager. Please try again.", "error");
       }
     } finally {
       setAssigning(false);
@@ -200,7 +196,6 @@ function SupervisorJobs() {
     </div>
 
     {error && <p className="job-error" role="alert">{error}</p>}
-    {message && <p className="job-message" role="status">{message}</p>}
     <h3>Create New Job</h3>
 
     <form className="job-form" onSubmit={handleSubmit}>

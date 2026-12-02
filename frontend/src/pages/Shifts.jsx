@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import api from "../api/backendApi.js";
 import StudentLayout from "../components/StudentLayout";
+import { useToast } from "../components/ToastContext";
 import "./Shifts.css";
 
 function Shifts() {
+  const { showToast } = useToast();
   const [myShifts, setMyShifts] = useState([]);
   const [openShifts, setOpenShifts] = useState([]);
   const [employments, setEmployments] = useState([]);
@@ -70,14 +72,14 @@ function Shifts() {
         reason: offerReason.trim(),
         });
 
-        setMessage("Shift offered successfully.");
+        showToast("Shift offered.", "success");
         setOfferShiftId("");
         setOfferReason("");
         loadMyShifts();
         loadOpenShifts();
     } catch (error) {
         console.error(error);
-        setMessage("Could not offer shift.");
+        showToast("Could not offer shift. Try again.", "error");
     } finally {
         setOfferingShiftId("");
     }
@@ -86,13 +88,13 @@ function Shifts() {
   const withdrawOffer = (shiftId) => {
     api.delete(`/shifts/${shiftId}/offer`)
       .then(() => {
-        setMessage("Shift offer withdrawn.");
+        showToast("Shift offer withdrawn.", "success");
         loadMyShifts();
         loadOpenShifts();
       })
       .catch((error) => {
         console.error(error);
-        setMessage("Could not withdraw shift offer.");
+        showToast("Could not withdraw shift offer. Try again.", "error");
       });
   };
 
@@ -110,7 +112,7 @@ function Shifts() {
         employmentId: matchingEmployment.employmentId
     })
         .then(() => {
-        setMessage("Shift claimed successfully.");
+        showToast("Shift picked up.", "success");
         loadMyShifts();
         loadOpenShifts();
         })
@@ -120,15 +122,15 @@ function Shifts() {
         const errorCode = error.response?.data?.error;
 
         if (errorCode === "SHIFT_ALREADY_CLAIMED") {
-            setMessage("This shift has already been claimed.");
+            showToast("This shift has already been claimed.", "error");
         } else if (errorCode === "OVERLAPPING_SHIFT") {
-            setMessage("You already have a shift during this time.");
+            showToast("You already have a shift during this time.", "error");
         } else if (errorCode === "WRONG_JOB") {
-            setMessage("You are not eligible to work this job.");
+            showToast("You are not eligible to work this job.", "error");
         } else if (errorCode === "CANNOT_CLAIM_OWN_SHIFT") {
-            setMessage("You cannot claim your own offered shift.");
+            showToast("You cannot claim your own offered shift.", "error");
         } else {
-            setMessage("Could not claim shift.");
+            showToast("Could not pick up shift. Try again.", "error");
         }
 
         loadOpenShifts();

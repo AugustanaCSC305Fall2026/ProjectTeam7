@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/backendApi";
 import StudentLayout from "../components/StudentLayout";
+import { useToast } from "../components/ToastContext";
 import "./Home.css";
 
 function Home() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const [employments, setEmployments] = useState([]);
   const [employmentId, setEmploymentId] = useState("");
@@ -101,14 +103,14 @@ function Home() {
 
         setIsClockedIn(true);
         setClockedInAt(response.data.clockInAt);
-        setMessage("Clocked in successfully.");
+        showToast("You clocked in.", "success");
     } catch (error) {
         console.error(error);
 
         if (error.response?.status === 409) {
-        setMessage("You are already clocked in.");
+        showToast("You are already clocked in.", "error");
         } else {
-        setMessage("Could not clock in.");
+        showToast("Could not clock in. Try again.", "error");
         }
     }
   };
@@ -118,13 +120,14 @@ function Home() {
       setMessage("");
       const response = await api.post("/me/time-entries/break/start");
       setIsOnBreak(Boolean(response.data.onBreak));
-      setMessage("Break started.");
+      showToast("Break started.", "success");
     } catch (error) {
       console.error(error);
-      setMessage(
+      showToast(
         error.response?.status === 409
           ? "You cannot start a break in your current clock state."
-          : "Could not start break."
+          : "Could not start break. Try again.",
+        "error",
       );
     }
   };
@@ -134,13 +137,14 @@ function Home() {
       setMessage("");
       const response = await api.post("/me/time-entries/break/end");
       setIsOnBreak(Boolean(response.data.onBreak));
-      setMessage("Break ended.");
+      showToast("Break ended.", "success");
     } catch (error) {
       console.error(error);
-      setMessage(
+      showToast(
         error.response?.status === 409
           ? "You are not currently on a break."
-          : "Could not end break."
+          : "Could not end break. Try again.",
+        "error",
       );
     }
   };
@@ -152,16 +156,16 @@ function Home() {
 
         setIsClockedIn(false);
         setClockedInAt(null);
-        setMessage("Clocked out successfully.");
+        showToast("You clocked out.", "success");
 
         await loadHours();
     } catch (error) {
         console.error(error);
 
         if (error.response?.status === 409) {
-        setMessage("You are not currently clocked in.");
+        showToast("You are not currently clocked in.", "error");
         } else {
-        setMessage("Could not clock out.");
+        showToast("Could not clock out. Try again.", "error");
         }
         }
   };

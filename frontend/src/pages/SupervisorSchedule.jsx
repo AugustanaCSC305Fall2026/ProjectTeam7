@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
 import "./SupervisorSchedule.css";
 
 function SupervisorSchedule() {
+  const { showToast } = useToast();
   const [jobs, setJobs] = useState([]);
   const [jobsLoading, setJobsLoading] = useState(true);
   const [jobsError, setJobsError] = useState("");
@@ -15,7 +17,6 @@ function SupervisorSchedule() {
     note: "",
   });
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
     useEffect(() => {
@@ -42,7 +43,6 @@ function SupervisorSchedule() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setMessage("");
     setError("");
 
     const startAt = new Date(`${form.date}T${form.startTime}:00`);
@@ -69,7 +69,7 @@ function SupervisorSchedule() {
         note: form.note.trim() || null,
       });
 
-      setMessage("Shift created successfully.");
+      showToast("Shift created.", "success");
       setForm((current) => ({ ...current, note: "" }));
     } catch (err) {
       const status = err.response?.status;
@@ -91,8 +91,12 @@ function SupervisorSchedule() {
         setError("Your session has expired. Please log in again.");
       } else if (status === 403) {
         setError("Your account is not authorized to create shifts.");
+      } else if (errorMessages[code]) {
+        setError(errorMessages[code]);
+      } else if (code) {
+        setError(code);
       } else {
-        setError(errorMessages[code] || code || "Unable to create the shift.");
+        showToast("Unable to create the shift. Please try again.", "error");
       }
 
       
@@ -106,7 +110,6 @@ function SupervisorSchedule() {
       <h2>Create Shift</h2>
       <p>Select a job for this shift. Employment ID is optional.</p>
 
-      {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
       {jobsError && <p role="alert">{jobsError}</p>}
       {!jobsLoading && !jobsError && jobs.length === 0 && (

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
 import "./ManagerHours.css";
 
 function formatDateTime(value) {
@@ -28,12 +29,12 @@ function fromDateTimeLocal(value) {
 }
 
 function ManagerHours() {
+  const { showToast } = useToast();
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editingTimes, setEditingTimes] = useState({});
   const [savingId, setSavingId] = useState("");
-  const [message, setMessage] = useState("");
 
   useEffect(() => {
     async function loadHours() {
@@ -59,7 +60,6 @@ function ManagerHours() {
 
     function startEditing(entry) {
     setError("");
-    setMessage("");
     setEditingTimes((current) => ({
       ...current,
       [entry.id]: {
@@ -109,7 +109,6 @@ function ManagerHours() {
     }
 
     setError("");
-    setMessage("");
     setSavingId(entry.id);
 
     try {
@@ -117,12 +116,6 @@ function ManagerHours() {
         clockInAt: fromDateTimeLocal(times.clockInAt),
         clockOutAt: fromDateTimeLocal(times.clockOutAt),
       });
-
-      cancelEditing(entry.id);
-      setMessage("Time entry updated.");
-
-      const response = await api.get("/manager/hours");
-      setEmployees(response.data);
     } catch (err) {
       const status = err.response?.status;
       const code = err.response?.data?.code || err.response?.data?.error;
@@ -134,12 +127,33 @@ function ManagerHours() {
         TIME_ENTRY_NOT_FOUND: "This time entry is no longer available.",
       };
 
+      if (status === 401) {
+        setError("Your session has expired. Please log in again.");
+      } else if (status === 403) {
+        setError("Your account is not authorized to edit this entry.");
+      } else if (errors[code]) {
+        setError(errors[code]);
+      } else {
+        showToast("Unable to update this time entry. Please try again.", "error");
+      }
+      setSavingId("");
+      return;
+    }
+
+    cancelEditing(entry.id);
+    showToast("Time entry updated.", "success");
+
+    try {
+      const response = await api.get("/manager/hours");
+      setEmployees(response.data);
+    } catch (refreshError) {
+      const status = refreshError.response?.status;
       setError(
         status === 401
-          ? "Your session has expired. Please log in again."
+          ? "Your session has expired. The time entry was updated, but hours could not be refreshed."
           : status === 403
-            ? "Your account is not authorized to edit this entry."
-            : errors[code] || "Unable to update this time entry."
+            ? "The time entry was updated, but you are not authorized to refresh employee hours."
+            : "The time entry was updated, but employee hours could not be refreshed. Reload the page to see the latest data."
       );
     } finally {
       setSavingId("");
@@ -152,10 +166,6 @@ function ManagerHours() {
       <p className="manager-hours__intro">
         Review recorded time entries for employees on your job.
       </p>
-
-      {message && (
-        <p className="manager-hours__message" role="status">{message}</p>
-        )}
 
       {loading && <p>Loading employee hours...</p>}
       {!loading && error && (
