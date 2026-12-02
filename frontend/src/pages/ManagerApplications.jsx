@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../api/backendApi";
+import QuestionnaireEditor from "../components/QuestionnaireEditor";
 import "./ManagerApplications.css";
 
 const decisionLabels = {
@@ -81,6 +82,8 @@ function ManagerApplications() {
         <p>Review applicants for your assigned job.</p>
       </header>
 
+      <QuestionnaireEditor />
+
       {message && (
         <p className="manager-applications__message" role="status">
           {message}
@@ -139,6 +142,20 @@ function ManagerApplications() {
                     {application.applicationStatement || "No statement provided."}
                   </p>
                 </div>
+
+                {application.questionnaireAnswers?.length > 0 && (
+                  <div className="manager-application-card__statement">
+                    <h4>Questionnaire answers</h4>
+                    <dl className="manager-application-card__answers">
+                      {application.questionnaireAnswers.map((response) => (
+                        <div key={response.questionId}>
+                          <dt>{response.prompt}</dt>
+                          <dd>{response.answer || "Skipped"}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
 
                 {application.status === "PENDING" && (
                   <div className="manager-application-card__actions">

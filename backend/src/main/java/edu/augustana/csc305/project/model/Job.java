@@ -14,6 +14,7 @@ public class Job {
     private String department;
     private String description;
     private ObjectId managerId;
+    private Questionnaire questionnaire;
     public Job() {
     }
 
@@ -66,5 +67,13 @@ public class Job {
     
     public void setAcceptingApplications(boolean acceptingApplications) {
         this.acceptingApplications = acceptingApplications;
+    }
+
+    public Questionnaire getQuestionnaire() {
+        return questionnaire;
+    }
+
+    public void setQuestionnaire(Questionnaire questionnaire) {
+        this.questionnaire = questionnaire;
     }
 }

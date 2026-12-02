@@ -1,6 +1,7 @@
 package edu.augustana.csc305.project.controller;
 
 import edu.augustana.csc305.project.dto.ManagerJobDto;
+import edu.augustana.csc305.project.dto.QuestionnaireDto;
 import edu.augustana.csc305.project.dto.ManagerEmployeeDto;
 import edu.augustana.csc305.project.security.AuthenticatedUser;
 import edu.augustana.csc305.project.service.ManagerService;
@@ -39,6 +40,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
@@ -68,6 +70,19 @@ public class ManagerController {
             @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
         ObjectId managerId = new ObjectId(authenticatedUser.id());
         return managerService.getAssignedJob(managerId);
+    }
+
+    @GetMapping("/job/questionnaire")
+    public QuestionnaireDto getQuestionnaire(
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
+        return managerService.getQuestionnaire(new ObjectId(authenticatedUser.id()));
+    }
+
+    @PutMapping("/job/questionnaire")
+    public QuestionnaireDto replaceQuestionnaire(
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+            @RequestBody QuestionnaireDto request) {
+        return managerService.replaceQuestionnaire(new ObjectId(authenticatedUser.id()), request);
     }
 
     @PatchMapping("/job/applications")
