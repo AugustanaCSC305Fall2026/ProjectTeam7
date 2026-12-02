@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import "./MessagingUI.css";
 
 function MessageThread({
@@ -11,7 +12,13 @@ function MessageThread({
   sendError,
   onRetry,
   onBack,
+  onReportUser,
 }) {
+  const [showReportMenu, setShowReportMenu] = useState(false);
+
+  useEffect(() => {
+    setShowReportMenu(false);
+  }, [conversation?.id]);
   let currentUserId = "";
   try {
     currentUserId = JSON.parse(localStorage.getItem("user") || "null")?.id || "";
@@ -59,7 +66,36 @@ function MessageThread({
           <h3>{title}</h3>
           <p>{subtitle}</p>
         </div>
-        <button className="messaging-ui__more-button" type="button" aria-label="Conversation options">•••</button>
+        {onReportUser ? (
+          <div className="messaging-ui__thread-options">
+            <button
+              className="messaging-ui__more-button"
+              type="button"
+              aria-label="Conversation options"
+              aria-haspopup="menu"
+              aria-expanded={showReportMenu}
+              onClick={() => setShowReportMenu((open) => !open)}
+            >
+              •••
+            </button>
+            {showReportMenu && (
+              <div className="messaging-ui__thread-menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowReportMenu(false);
+                    onReportUser();
+                  }}
+                >
+                  Report user
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <button className="messaging-ui__more-button" type="button" aria-label="Conversation options">•••</button>
+        )}
       </header>
 
       <div className="messaging-ui__history" aria-live="polite">
