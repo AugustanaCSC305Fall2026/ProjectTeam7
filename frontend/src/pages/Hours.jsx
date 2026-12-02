@@ -15,6 +15,9 @@ function Hours() {
     const [proposedClockOut, setProposedClockOut] = useState("");
     const [correctionReason, setCorrectionReason] = useState("");
     const [correctionMessage, setCorrectionMessage] = useState("");
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+
+    const [shiftEmailNotifications,setShiftEmailNotifications]  = useState(user?.shiftEmailNotifications ?? true);
 
     const loadHours = async (jobId = "") => {
         try {
@@ -153,12 +156,48 @@ function Hours() {
             minute: "2-digit"
         });
     };
+const handleNotificationToggle = async (event) => {
 
+    const enabled = event.target.checked;
+
+    setShiftEmailNotifications(enabled);
+
+    const updatedUser = {
+        ...user,
+        shiftEmailNotifications: enabled
+    };
+
+    localStorage.setItem(
+        "user",
+        JSON.stringify(updatedUser)
+    );
+
+    try {
+        await backendApi.put(
+            "/users/notifications",
+            {
+                shiftEmailNotifications: enabled
+            }
+        );
+    } catch (err) {
+        console.error(err);
+    }
+};
     return (
         <StudentLayout
             title="Hours"
             subtitle="Review your work hours and time entries."
         >
+        <section className="hours-notifications-card">
+            <label>
+                <input
+                    type="checkbox"
+                    checked={shiftEmailNotifications}
+                    onChange={handleNotificationToggle}
+                />
+                Email me when assigned a shift
+            </label>
+        </section>
             <div className="hours-top-row">
                 <section className="hours-summary-card">
                     <span className="hours-label">TOTAL HOURS</span>
