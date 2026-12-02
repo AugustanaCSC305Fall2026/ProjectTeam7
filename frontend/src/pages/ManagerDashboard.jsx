@@ -1,15 +1,17 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
 import "./ManagerDashboard.css";
 
 function ManagerDashboard() {
+  const { showToast } = useToast();
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [noJob, setNoJob] = useState(false);
   const [updatingApplications, setUpdatingApplications] = useState(false);
-  const [message, setMessage] = useState("");
 
   useEffect(() => {
     async function loadJob() {
@@ -39,7 +41,7 @@ function ManagerDashboard() {
   const toggleApplications = async () => {
     const nextStatus = !job.acceptingApplications;
     setUpdatingApplications(true);
-    setMessage("");
+    setActionError("");
 
     try {
       await api.patch("/manager/job/applications", {
@@ -51,14 +53,20 @@ function ManagerDashboard() {
         acceptingApplications: nextStatus,
       }));
 
-      setMessage(
-        nextStatus
-          ? "Applications are now open."
-          : "Applications are now closed."
+      showToast(
+        nextStatus ? "Applications opened." : "Applications closed.",
+        "success"
       );
-    } catch (error) {
-      console.error(error);
-      setMessage("Could not update the application status.");
+    } catch (requestError) {
+      console.error(requestError);
+      const status = requestError.response?.status;
+      if (status === 401) {
+        setActionError("Your session has expired. Please log in again.");
+      } else if (status === 403) {
+        setActionError("Your account is not authorized to update applications.");
+      } else {
+        showToast("Could not update the application status.", "error");
+      }
     } finally {
       setUpdatingApplications(false);
     }
@@ -101,7 +109,7 @@ function ManagerDashboard() {
                 : "Open applications"}
           </button>
 
-          {message && <p role="status">{message}</p>}
+          {actionError && <p role="alert">{actionError}</p>}
         </article>
       )}
 

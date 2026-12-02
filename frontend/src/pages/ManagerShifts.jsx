@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
 import "./ManagerShifts.css";
 
 function localDateValue(date) {
@@ -17,6 +18,7 @@ function formatDateTime(value) {
 }
 
 function ManagerShifts() {
+  const { showToast } = useToast();
   const today = new Date();
   const weekEnd = new Date(today);
   weekEnd.setDate(weekEnd.getDate() + 6);
@@ -36,7 +38,6 @@ const [shiftEndTime, setShiftEndTime] = useState("");
 const [selectedEmploymentId, setSelectedEmploymentId] = useState("");
 const [shiftNote, setShiftNote] = useState("");
 const [creatingShift, setCreatingShift] = useState(false);
-const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
   async function loadCreateFormData() {
@@ -70,7 +71,6 @@ const [successMessage, setSuccessMessage] = useState("");
 async function createShift(event) {
   event.preventDefault();
   setError("");
-  setSuccessMessage("");
 
   if (!selectedEmploymentId) {
     setError("Select an employee.");
@@ -102,19 +102,19 @@ async function createShift(event) {
       note: shiftNote.trim() || null,
     });
 
-    setSuccessMessage("Shift created successfully.");
+    showToast("Shift created.", "success");
     setShiftNote("");
   } catch (err) {
     const status = err.response?.status;
-    setError(
-      status === 409
-        ? "This employee already has an overlapping shift."
-        : status === 401
-          ? "Your session has expired. Please log in again."
-          : status === 403
-            ? "Your account is not authorized to create shifts."
-            : "Unable to create the shift. Check the employee, date, and times."
-    );
+    if (status === 409) {
+      setError("This employee already has an overlapping shift.");
+    } else if (status === 401) {
+      setError("Your session has expired. Please log in again.");
+    } else if (status === 403) {
+      setError("Your account is not authorized to create shifts.");
+    } else {
+      showToast("Unable to create the shift. Please try again.", "error");
+    }
   } finally {
     setCreatingShift(false);
   }
@@ -252,12 +252,6 @@ async function createShift(event) {
     {creatingShift ? "Creating..." : "Create Shift"}
   </button>
 </form>
-
-{successMessage && (
-  <p className="manager-shifts__success" role="status">
-    {successMessage}
-  </p>
-)}
 
       <form className="manager-shifts__filters" onSubmit={loadShifts}>
         <label>

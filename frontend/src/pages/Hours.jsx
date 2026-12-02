@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import backendApi from "../api/backendApi";
 import StudentLayout from "../components/StudentLayout";
+import { useToast } from "../components/ToastContext";
 import "./Hours.css";
 
 function Hours() {
+    const { showToast } = useToast();
     const [entries, setEntries] = useState([]);
     const [totalMinutes, setTotalMinutes] = useState(0);
     const [totalGrossPayCents, setTotalGrossPayCents] = useState(0);
@@ -99,12 +101,9 @@ function Hours() {
                 reason: correctionReason.trim()
             });
 
-            setCorrectionMessage("Correction request submitted successfully.");
-
-            setTimeout(() => {
-                setCorrectionEntry(null);
-                setCorrectionMessage("");
-            }, 1200);
+            setCorrectionEntry(null);
+            setCorrectionMessage("");
+            showToast("Time correction submitted.", "success");
         } catch (err) {
             console.error(err);
 
@@ -119,7 +118,7 @@ function Hours() {
                     "You cannot correct an entry while it is still open."
                 );
             } else {
-                setCorrectionMessage("Unable to submit correction request.");
+                showToast("Unable to submit correction request. Try again.", "error");
             }
         }
     };

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
 import StudentLayout from "../components/StudentLayout";
+import { useToast } from "../components/ToastContext";
 import "./StudentJobs.css";
 
 function StudentJobs() {
+  const { showToast } = useToast();
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
   const [statements, setStatements] = useState({});
@@ -98,7 +100,7 @@ function StudentJobs() {
         setStaleJobIds((current) => [...current, jobId]);
         await refreshQuestionnaire(jobId);
       } else {
-        setMessage(detail || "Could not submit your application.");
+        showToast(detail || "Could not submit your application. Try again.", "error");
       }
       setSubmittingId("");
       return;
@@ -108,9 +110,10 @@ function StudentJobs() {
     try {
       const applicationsResponse = await api.get("/jobs/applications");
       setApplications(applicationsResponse.data);
-      setMessage("Your application was submitted.");
+      showToast("Application submitted.", "success");
     } catch {
-      setMessage("Your application was submitted. Reload the page to see it in My Applications.");
+      showToast("Application submitted.", "success");
+      setMessage("Could not refresh your application list. Reload the page to see your updated applications.");
     } finally {
       setSubmittingId("");
     }
