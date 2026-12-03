@@ -3,14 +3,11 @@ package edu.augustana.csc305.project.service;
 import edu.augustana.csc305.project.dto.OpenShiftDto;
 import edu.augustana.csc305.project.dto.ShiftDto;
 import edu.augustana.csc305.project.exception.ShiftException;
-import edu.augustana.csc305.project.model.Employment;
-import edu.augustana.csc305.project.model.Job;
-import edu.augustana.csc305.project.model.Shift;
-import edu.augustana.csc305.project.model.ShiftOffer;
-import edu.augustana.csc305.project.model.ShiftStatus;
+import edu.augustana.csc305.project.model.*;
 import edu.augustana.csc305.project.repository.EmploymentRepository;
 import edu.augustana.csc305.project.repository.JobRepository;
 import edu.augustana.csc305.project.repository.ShiftRepository;
+import edu.augustana.csc305.project.repository.UserRepository;
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,105 +23,119 @@ public class ShiftService {
     private final ShiftRepository shiftRepository;
     private final EmploymentRepository employmentRepository;
     private final JobRepository jobRepository;
+    private final NotificationService notificationService;
+    private final UserRepository userRepository;
 
-    public ShiftService(
-            ShiftRepository shiftRepository,
-            EmploymentRepository employmentRepository,
-            JobRepository jobRepository) {
+
+    public ShiftService(ShiftRepository shiftRepository, EmploymentRepository employmentRepository,
+                        JobRepository jobRepository, NotificationService notificationService, UserRepository userRepository) {
 
         this.shiftRepository = shiftRepository;
         this.employmentRepository = employmentRepository;
         this.jobRepository = jobRepository;
-    }
-        public Shift createShift(
-        CreateShiftRequestDto request,
-        ObjectId supervisorId) {
-
-    if (request == null
-            || request.startAt() == null
-            || request.endAt() == null
-            || !request.endAt().isAfter(request.startAt())) {
-        throw new ShiftException(
-                HttpStatus.UNPROCESSABLE_ENTITY,
-                "INVALID_RANGE"
-        );
+        this.notificationService = notificationService;
+        this.userRepository = userRepository;
     }
 
-    if (request.jobId() == null || !ObjectId.isValid(request.jobId())) {
-        throw new ShiftException(
-                HttpStatus.UNPROCESSABLE_ENTITY,
-                "INVALID_JOB_ID"
-        );
-    }
+    public Shift createShift(
+            CreateShiftRequestDto request,
+            ObjectId supervisorId) {
 
-    ObjectId jobId = new ObjectId(request.jobId());
-
-    jobRepository.findById(jobId)
-            .orElseThrow(() -> new ShiftException(
-                    HttpStatus.NOT_FOUND,
-                    "JOB_NOT_FOUND"
-            ));
-
-    ObjectId employmentId = null;
-    String submittedEmploymentId = request.employmentId();
-
-    if (submittedEmploymentId != null
-            && !submittedEmploymentId.isBlank()) {
-        if (!ObjectId.isValid(submittedEmploymentId)) {
+        if (request == null
+                || request.startAt() == null
+                || request.endAt() == null
+                || !request.endAt().isAfter(request.startAt())) {
             throw new ShiftException(
                     HttpStatus.UNPROCESSABLE_ENTITY,
-                    "INVALID_EMPLOYMENT_ID"
+                    "INVALID_RANGE"
             );
         }
 
-        employmentId = new ObjectId(submittedEmploymentId);
+        if (request.jobId() == null || !ObjectId.isValid(request.jobId())) {
+            throw new ShiftException(
+                    HttpStatus.UNPROCESSABLE_ENTITY,
+                    "INVALID_JOB_ID"
+            );
+        }
 
-        Employment employment = employmentRepository.findById(employmentId)
+        ObjectId jobId = new ObjectId(request.jobId());
+
+        jobRepository.findById(jobId)
                 .orElseThrow(() -> new ShiftException(
                         HttpStatus.NOT_FOUND,
-                        "EMPLOYMENT_NOT_FOUND"
+                        "JOB_NOT_FOUND"
                 ));
 
-        if (!employment.isActive()) {
-            throw new ShiftException(
-                    HttpStatus.UNPROCESSABLE_ENTITY,
-                    "INACTIVE_EMPLOYMENT"
-            );
+        ObjectId employmentId = null;
+        String submittedEmploymentId = request.employmentId();
+
+        if (submittedEmploymentId != null
+                && !submittedEmploymentId.isBlank()) {
+            if (!ObjectId.isValid(submittedEmploymentId)) {
+                throw new ShiftException(
+                        HttpStatus.UNPROCESSABLE_ENTITY,
+                        "INVALID_EMPLOYMENT_ID"
+                );
+            }
+
+            employmentId = new ObjectId(submittedEmploymentId);
+
+            Employment employment = employmentRepository.findById(employmentId)
+                    .orElseThrow(() -> new ShiftException(
+                            HttpStatus.NOT_FOUND,
+                            "EMPLOYMENT_NOT_FOUND"
+                    ));
+
+            if (!employment.isActive()) {
+                throw new ShiftException(
+                        HttpStatus.UNPROCESSABLE_ENTITY,
+                        "INACTIVE_EMPLOYMENT"
+                );
+            }
+
+            if (!jobId.equals(employment.getJobId())) {
+                throw new ShiftException(
+                        HttpStatus.UNPROCESSABLE_ENTITY,
+                        "EMPLOYMENT_JOB_MISMATCH"
+                );
+            }
+
+            if (shiftRepository.hasConflictingShift(
+                    employmentId,
+                    request.startAt(),
+                    request.endAt())) {
+                throw new ShiftException(
+                        HttpStatus.CONFLICT,
+                        "OVERLAPPING_SHIFT"
+                );
+            }
         }
 
-        if (!jobId.equals(employment.getJobId())) {
-            throw new ShiftException(
-                    HttpStatus.UNPROCESSABLE_ENTITY,
-                    "EMPLOYMENT_JOB_MISMATCH"
-            );
-        }
-
-        if (shiftRepository.hasConflictingShift(
+        Shift shift = new Shift(
+                new ObjectId(),
                 employmentId,
+                jobId,
                 request.startAt(),
-                request.endAt())) {
-            throw new ShiftException(
-                    HttpStatus.CONFLICT,
-                    "OVERLAPPING_SHIFT"
-            );
+                request.endAt(),
+                ShiftStatus.SCHEDULED,
+                request.note(),
+                null,
+                supervisorId
+        );
+
+        shiftRepository.storeShift(shift);
+
+        if (employmentId != null) {Employment employment = employmentRepository.findById(employmentId).orElse(null);
+
+            if (employment != null) {User user = userRepository.findById(employment.getUserId()).orElse(null);
+
+                try {notificationService.sendEmail(user.getEmail(), "New Shift Assigned", "You have been assigned a new shift.");
+                } catch (Exception e) {e.printStackTrace();}
+            }
         }
+
+        return shift;
     }
-
-    Shift shift = new Shift(
-            new ObjectId(),
-            employmentId,
-            jobId,
-            request.startAt(),
-            request.endAt(),
-            ShiftStatus.SCHEDULED,
-            request.note(),
-            null,
-            supervisorId
-    );
-
-    shiftRepository.storeShift(shift);
-    return shift;
-}
 
     public Shift offerShift(
             ObjectId shiftId,
@@ -420,9 +431,24 @@ public class ShiftService {
                 .toList();
     }
 
+    public List<ShiftDto> getShiftHistory(ObjectId userId) {
+        List<ObjectId> employmentIds = employmentRepository.findByUserId(userId)
+                .stream()
+                .map(Employment::getId)
+                .toList();
+
+        Instant now = Instant.now();
+
+        return shiftRepository
+                .findCompletedByEmploymentIds(employmentIds, now)
+                .stream()
+                .map(shift -> toDto(shift, now))
+                .toList();
+    }
+
     public ShiftDto toDto(Shift shift) {
         return toDto(shift, Instant.now());
-}
+    }
 
     private ShiftDto toDto(Shift shift, Instant now) {
 

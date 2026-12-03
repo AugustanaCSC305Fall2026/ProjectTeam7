@@ -3,6 +3,7 @@ import api from "../api/backendApi";
 import ConversationList from "../components/ConversationList";
 import ContactPicker from "../components/ContactPicker";
 import MessageThread from "../components/MessageThread";
+import ReportUserModal from "../components/ReportUserModal";
 import StudentLayout from "../components/StudentLayout";
 import SupervisorLayout from "../components/SupervisorLayout";
 import useMessagingConversation from "../components/useMessagingConversation";
@@ -13,6 +14,7 @@ function Messages({ supervisorMode = false }) {
   const [conversations, setConversations] = useState([]);
   const [recipientId, setRecipientId] = useState("");
   const [showNew, setShowNew] = useState(false);
+  const [reportTarget, setReportTarget] = useState(null);
 
   const loadLists = useCallback(async () => {
     const [contactsResponse, conversationsResponse] = await Promise.all([
@@ -45,6 +47,19 @@ function Messages({ supervisorMode = false }) {
         : "We could not start that conversation. Try again.");
     }
   }
+
+  function openReport(contact) {
+    if (!supervisorMode && contact?.relationship === "Coworker" && contact.id) {
+      setReportTarget({ id: contact.id, name: contact.name });
+    }
+  }
+
+  const selectedCoworker = !supervisorMode
+    && messaging.selectedConversation?.type === "DIRECT"
+    ? contacts.find((contact) =>
+      contact.id === messaging.selectedConversation.otherUserId
+      && contact.relationship === "Coworker")
+    : null;
 
   const Layout = supervisorMode ? SupervisorLayout : StudentLayout;
   const layoutProps = supervisorMode
@@ -94,7 +109,8 @@ function Messages({ supervisorMode = false }) {
               </div>
               <label htmlFor="message-recipient">Choose a person</label>
               <ContactPicker contacts={contacts} value={recipientId} onChange={setRecipientId}
-                disabled={messaging.loading || Boolean(messaging.error)} id="message-recipient" />
+                disabled={messaging.loading || Boolean(messaging.error)} id="message-recipient"
+                onReportUser={supervisorMode ? undefined : openReport} />
               <button className="messaging-ui__primary-action" type="submit" disabled={!recipientId || messaging.loading || Boolean(messaging.error)}>
                 Start conversation
               </button>
@@ -112,9 +128,16 @@ function Messages({ supervisorMode = false }) {
           sendError={messaging.sendError}
           onRetry={() => messaging.sendMessage(messaging.failedBody)}
           onBack={() => messaging.setSelectedConversation(null)}
+          onReportUser={selectedCoworker ? () => openReport(selectedCoworker) : undefined}
         />
       </div>
       </section>
+      {reportTarget && !supervisorMode && (
+        <ReportUserModal
+          target={reportTarget}
+          onClose={() => setReportTarget(null)}
+        />
+      )}
     </Layout>
   );
 }

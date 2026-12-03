@@ -152,6 +152,15 @@ public ShiftDto createShift(
         );
     }
 
+    @GetMapping("/history")
+    public List<ShiftDto> getShiftHistory(
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
+
+        return shiftService.getShiftHistory(
+                new ObjectId(authenticatedUser.id())
+        );
+    }
+
     public record OfferShiftRequest(String reason) {
     }
 

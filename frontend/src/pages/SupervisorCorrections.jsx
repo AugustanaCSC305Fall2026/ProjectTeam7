@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
 import "./SupervisorCorrections.css";
 
 function formatDateTime(value) {
@@ -26,13 +27,13 @@ function fromDateTimeLocal(value) {
 }
 
 function SupervisorCorrections({ basePath = "/admin/corrections" }) {
+  const { showToast } = useToast();
   const [requests, setRequests] = useState([]);
   const [reviewNotes, setReviewNotes] = useState({});
   const [reviewTimes, setReviewTimes] = useState({});
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   const loadRequests = async () => {
     setLoading(true);
@@ -66,7 +67,6 @@ function SupervisorCorrections({ basePath = "/admin/corrections" }) {
     const requestId = request.correctionRequestId;
     setBusyId(requestId);
     setError("");
-    setMessage("");
 
     try {
       const reviewNote = reviewNotes[requestId]?.trim() || "";
@@ -93,19 +93,24 @@ function SupervisorCorrections({ basePath = "/admin/corrections" }) {
         payload
       );
 
-      setMessage(
-        decision === "approve"
-          ? "Correction approved."
-          : "Correction rejected."
+      showToast(
+        decision === "approve" ? "Correction approved." : "Correction rejected.",
+        "success"
       );
 
       await loadRequests();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.response?.data?.code ||
-          "Unable to review this correction request."
-      );
+      const status = err.response?.status;
+      const message = err.response?.data?.message || err.response?.data?.code;
+      if (status === 401) {
+        setError("Your session has expired. Please log in again.");
+      } else if (status === 403) {
+        setError("Your account is not authorized to review corrections.");
+      } else if (message) {
+        setError(message);
+      } else {
+        showToast("Unable to review this correction request. Please try again.", "error");
+      }
     } finally {
       setBusyId("");
     }
@@ -115,7 +120,6 @@ function SupervisorCorrections({ basePath = "/admin/corrections" }) {
     <section className="supervisor-corrections">
       <h2>Time Correction Requests</h2>
 
-      {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
       {loading && <p>Loading correction requests...</p>}
 

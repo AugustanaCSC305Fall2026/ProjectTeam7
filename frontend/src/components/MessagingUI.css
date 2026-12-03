@@ -38,8 +38,15 @@
 .messaging-ui__picker-chip span { color: #56615d; font-size: 14px; line-height: 1; }
 .messaging-ui__picker-options { position: absolute; z-index: 4; top: calc(100% + 5px); right: 0; left: 0; max-height: 220px; overflow-y: auto; border: 1px solid #d8dedb; border-radius: 8px; background: #fff; box-shadow: 0 10px 24px rgba(38, 50, 47, .12); }
 .messaging-ui__new-panel .messaging-ui__picker-options { position: static; max-height: 150px; margin-top: 5px; box-shadow: none; }
-.messaging-ui__picker-options button { display: flex; width: 100%; gap: 9px; align-items: center; padding: 10px; border: 0; border-bottom: 1px solid #f0f3f1; background: #fff; color: #26322f; text-align: left; cursor: pointer; }
-.messaging-ui__picker-options button:hover, .messaging-ui__picker-options button[aria-selected="true"] { background: #e6f3ed; }
+.messaging-ui__picker-result { border-bottom: 1px solid #f0f3f1; }
+.messaging-ui__picker-result-row { display: flex; align-items: stretch; }
+.messaging-ui__picker-options .messaging-ui__picker-option { display: flex; min-width: 0; flex: 1; gap: 9px; align-items: center; padding: 10px; border: 0; background: #fff; color: #26322f; text-align: left; cursor: pointer; }
+.messaging-ui__picker-options .messaging-ui__picker-option:hover, .messaging-ui__picker-options .messaging-ui__picker-option[aria-pressed="true"] { background: #e6f3ed; }
+.messaging-ui__picker-options .messaging-ui__picker-report-toggle { flex: 0 0 auto; width: auto; padding: 8px 11px; border: 0; background: #fff; color: #7b8581; font-size: 13px; letter-spacing: 2px; cursor: pointer; }
+.messaging-ui__picker-options .messaging-ui__picker-report-toggle:hover, .messaging-ui__picker-options .messaging-ui__picker-report-toggle[aria-expanded="true"] { background: #e6f3ed; color: #187957; }
+.messaging-ui__picker-report-menu { display: flex; justify-content: flex-end; padding: 0 8px 8px; background: #f6faf7; }
+.messaging-ui__picker-options .messaging-ui__picker-report-menu button { width: auto; padding: 7px 10px; border: 1px solid #d8e8df; border-radius: 6px; background: #fff; color: #52605a; font-size: 12px; font-weight: 600; cursor: pointer; }
+.messaging-ui__picker-options .messaging-ui__picker-report-menu button:hover { background: #e6f3ed; color: #126b4c; }
 .messaging-ui__picker-check { margin-left: auto; color: #17805c; font-weight: 700; }
 .messaging-ui__avatar--small { flex-basis: 28px; width: 28px; height: 28px; font-size: 11px; }
 .messaging-ui__picker-copy { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
@@ -77,6 +84,10 @@
 .messaging-ui__thread-heading p { margin: 4px 0 0; color: #7b8581; font-size: 12px; }
 .messaging-ui__more-button, .messaging-ui__back-button { border: 0; background: transparent; color: #7b8581; cursor: pointer; }
 .messaging-ui__more-button { padding: 8px; font-size: 16px; letter-spacing: 2px; }
+.messaging-ui__thread-options { position: relative; margin-left: auto; }
+.messaging-ui__thread-menu { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; min-width: 150px; padding: 4px; border: 1px solid #d8dedb; border-radius: 8px; background: #fff; box-shadow: 0 8px 20px rgba(38, 50, 47, .14); }
+.messaging-ui__thread-menu button { width: 100%; padding: 9px 10px; border: 0; border-radius: 5px; background: #fff; color: #26322f; text-align: left; font: inherit; font-size: 12px; cursor: pointer; }
+.messaging-ui__thread-menu button:hover { background: #e6f3ed; color: #126b4c; }
 .messaging-ui__back-button { display: none; padding: 4px 0; font-size: 13px; }
 .messaging-ui__history { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 12px; padding: 22px; overflow-y: auto; background: #f9fbfa; }
 .messaging-ui__history > p { margin: auto; color: #7b8581; font-size: 13px; text-align: center; }
