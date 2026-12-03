@@ -23,8 +23,8 @@ public class ShiftService {
     private final ShiftRepository shiftRepository;
     private final EmploymentRepository employmentRepository;
     private final JobRepository jobRepository;
-    private final NotificationService notificationService;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
 
     public ShiftService(ShiftRepository shiftRepository, EmploymentRepository employmentRepository,
@@ -33,6 +33,21 @@ public class ShiftService {
         this.shiftRepository = shiftRepository;
         this.employmentRepository = employmentRepository;
         this.jobRepository = jobRepository;
+        this.userRepository = userRepository;
+        this.notificationService = notificationService;
+    }
+        public Shift createShift(
+        CreateShiftRequestDto request,
+        ObjectId supervisorId) {
+
+    if (request == null
+            || request.startAt() == null
+            || request.endAt() == null
+            || !request.endAt().isAfter(request.startAt())) {
+        throw new ShiftException(
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                "INVALID_RANGE"
+        );
         this.notificationService = notificationService;
         this.userRepository = userRepository;
     }
@@ -180,6 +195,40 @@ public class ShiftService {
         shift.setStatus(ShiftStatus.OFFERED);
 
         shiftRepository.updateShift(shift);
+
+        for (Employment coworker :
+                employmentRepository.findActiveByJobId(
+                        shift.getJobId())) {
+
+            // Don't email the person offering the shift
+            if (coworker.getId().equals(employment.getId())) {
+                continue;
+            }
+
+            User coworkerUser =
+                    userRepository.findById(
+                                    coworker.getUserId())
+                            .orElse(null);
+
+            if (coworkerUser == null) {
+                continue;
+            }
+
+            try {
+
+                notificationService.sendEmail(
+                        coworkerUser.getEmail(),
+                        "Open Shift Available",
+                        "A shift has been offered by another employee. "
+                                + "Check the Open Shifts page to claim it."
+                );
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+
+            }
+        }
 
         return shift;
     }
