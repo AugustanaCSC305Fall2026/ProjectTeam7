@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import CreateAccount from "./pages/CreateAccount";
 import NotFound from "./pages/NotFound";
 import Shifts from "./pages/Shifts";
+import ShiftHistory from "./pages/ShiftHistory";
 import Hours from "./pages/Hours";
 import Home from "./pages/Home";
 import Calendar from "./pages/Calendar";
@@ -61,6 +62,14 @@ const router = createHashRouter([
   element: (
     <ProtectedRoute>
       <Shifts />
+    </ProtectedRoute>
+    ),
+  },
+  {
+  path: "/shift-history",
+  element: (
+    <ProtectedRoute>
+      <ShiftHistory />
     </ProtectedRoute>
     ),
   },

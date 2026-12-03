@@ -431,6 +431,21 @@ public class ShiftService {
                 .toList();
     }
 
+    public List<ShiftDto> getShiftHistory(ObjectId userId) {
+        List<ObjectId> employmentIds = employmentRepository.findByUserId(userId)
+                .stream()
+                .map(Employment::getId)
+                .toList();
+
+        Instant now = Instant.now();
+
+        return shiftRepository
+                .findCompletedByEmploymentIds(employmentIds, now)
+                .stream()
+                .map(shift -> toDto(shift, now))
+                .toList();
+    }
+
     public ShiftDto toDto(Shift shift) {
         return toDto(shift, Instant.now());
     }
