@@ -3,14 +3,11 @@ package edu.augustana.csc305.project.service;
 import edu.augustana.csc305.project.dto.OpenShiftDto;
 import edu.augustana.csc305.project.dto.ShiftDto;
 import edu.augustana.csc305.project.exception.ShiftException;
-import edu.augustana.csc305.project.model.Employment;
-import edu.augustana.csc305.project.model.Job;
-import edu.augustana.csc305.project.model.Shift;
-import edu.augustana.csc305.project.model.ShiftOffer;
-import edu.augustana.csc305.project.model.ShiftStatus;
+import edu.augustana.csc305.project.model.*;
 import edu.augustana.csc305.project.repository.EmploymentRepository;
 import edu.augustana.csc305.project.repository.JobRepository;
 import edu.augustana.csc305.project.repository.ShiftRepository;
+import edu.augustana.csc305.project.repository.UserRepository;
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,15 +23,19 @@ public class ShiftService {
     private final ShiftRepository shiftRepository;
     private final EmploymentRepository employmentRepository;
     private final JobRepository jobRepository;
+    private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public ShiftService(
             ShiftRepository shiftRepository,
             EmploymentRepository employmentRepository,
-            JobRepository jobRepository) {
+            JobRepository jobRepository, UserRepository userRepository, NotificationService notificationService) {
 
         this.shiftRepository = shiftRepository;
         this.employmentRepository = employmentRepository;
         this.jobRepository = jobRepository;
+        this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
         public Shift createShift(
         CreateShiftRequestDto request,
@@ -169,6 +170,40 @@ public class ShiftService {
         shift.setStatus(ShiftStatus.OFFERED);
 
         shiftRepository.updateShift(shift);
+
+        for (Employment coworker :
+                employmentRepository.findActiveByJobId(
+                        shift.getJobId())) {
+
+            // Don't email the person offering the shift
+            if (coworker.getId().equals(employment.getId())) {
+                continue;
+            }
+
+            User coworkerUser =
+                    userRepository.findById(
+                                    coworker.getUserId())
+                            .orElse(null);
+
+            if (coworkerUser == null) {
+                continue;
+            }
+
+            try {
+
+                notificationService.sendEmail(
+                        coworkerUser.getEmail(),
+                        "Open Shift Available",
+                        "A shift has been offered by another employee. "
+                                + "Check the Open Shifts page to claim it."
+                );
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+
+            }
+        }
 
         return shift;
     }
