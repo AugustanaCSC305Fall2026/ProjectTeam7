@@ -150,6 +150,62 @@
   margin-top: 16px;
 }
 
+.questionnaire-editor {
+  margin-bottom: 24px;
+}
+
+.questionnaire-editor h3 {
+  margin: 0 0 16px;
+}
+
+.questionnaire-editor fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.questionnaire-editor legend,
+.questionnaire-editor__prompt,
+.manager-application-card__answers dt {
+  font-weight: 600;
+  color: #56615d;
+}
+
+.questionnaire-editor__prompt {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.questionnaire-editor__prompt textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d8dedb;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+
+.questionnaire-editor button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.manager-application-card__answers {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.manager-application-card__answers dd {
+  margin: 4px 0 0;
+  color: #3d4945;
+}
+
 @media (max-width: 600px) {
   .manager-application-card {
     padding: 16px;

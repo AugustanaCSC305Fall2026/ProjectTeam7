@@ -1,19 +1,27 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
 import StudentLayout from "../components/StudentLayout";
+import { useToast } from "../components/ToastContext";
 import "./StudentJobs.css";
 
 function StudentJobs() {
+  const { showToast } = useToast();
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
   const [statements, setStatements] = useState({});
+  const [answers, setAnswers] = useState({});
   const [appliedJobIds, setAppliedJobIds] = useState([]);
+  const [staleJobIds, setStaleJobIds] = useState([]);
+  const [submittingId, setSubmittingId] = useState("");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    Promise.all([api.get("/jobs/open"), api.get("/jobs/applications")])
+    const controller = new AbortController();
+    const { signal } = controller;
+    Promise.all([api.get("/jobs/open", { signal }), api.get("/jobs/applications", { signal })])
       .then(([jobsResponse, applicationsResponse]) => {
+        if (signal.aborted) return;
         setJobs(jobsResponse.data);
         setApplications(applicationsResponse.data);
         setAppliedJobIds(
@@ -21,34 +29,93 @@ function StudentJobs() {
         );
       })
       .catch((error) => {
+        if (signal.aborted) return;
         console.error(error);
         setMessage("Could not load your jobs and applications.");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, []);
 
-  const applyToJob = async (jobId) => {
+  const markApplied = (jobId) => {
+    setAppliedJobIds((current) =>
+      current.includes(jobId) ? current : [...current, jobId]
+    );
+  };
+
+  const refreshQuestionnaire = async (jobId) => {
+    try {
+      const { data } = await api.get("/jobs/open");
+      const updatedJob = data.find((job) => job.id === jobId);
+      setJobs((current) => updatedJob
+        ? current.map((job) => job.id === jobId ? updatedJob : job)
+        : current.filter((job) => job.id !== jobId)
+      );
+      setAnswers((current) => ({ ...current, [jobId]: {} }));
+      setStaleJobIds((current) => current.filter((id) => id !== jobId));
+      setMessage(updatedJob
+        ? "The questionnaire changed. Review the current questions before applying."
+        : "This job is no longer accepting applications."
+      );
+    } catch {
+      setMessage("Could not reload the questionnaire. Use Reload questions to try again.");
+    }
+  };
+
+  const applyToJob = async (event, job) => {
+    event.preventDefault();
+    const jobId = job.id;
+    const questions = job.questionnaire?.questions ?? [];
+    const jobAnswers = answers[jobId] ?? {};
+    const submittedAnswers = questions.map((question) => ({
+      questionId: question.id,
+      answer: jobAnswers[question.id] ?? "",
+    }));
+
+    if (questions.some((question) => question.required && !jobAnswers[question.id]?.trim())) {
+      setMessage("Answer all required questions before applying.");
+      return;
+    }
+
     setMessage("");
+    setSubmittingId(jobId);
 
     try {
       await api.post(`/jobs/${jobId}/applications`, {
         applicationStatement: statements[jobId] || "",
+        questionnaireRevision: job.questionnaire?.revision,
+        answers: submittedAnswers,
       });
+    } catch (error) {
+      const { code, detail } = error.response?.data ?? {};
+      if (code === "ALREADY_APPLIED") {
+        markApplied(jobId);
+        setMessage("You have already applied to this job.");
+      } else if (code === "APPLICATIONS_CLOSED") {
+        setJobs((current) => current.filter((openJob) => openJob.id !== jobId));
+        setMessage("This job is no longer accepting applications.");
+      } else if (code === "STALE_QUESTIONNAIRE") {
+        setStaleJobIds((current) => [...current, jobId]);
+        await refreshQuestionnaire(jobId);
+      } else {
+        showToast(detail || "Could not submit your application. Try again.", "error");
+      }
+      setSubmittingId("");
+      return;
+    }
 
-      setAppliedJobIds((currentIds) => [...currentIds, jobId]);
+    markApplied(jobId);
+    try {
       const applicationsResponse = await api.get("/jobs/applications");
       setApplications(applicationsResponse.data);
-      setMessage("Your application was submitted.");
-    } catch (error) {
-      console.error(error);
-      if (error.response?.status === 409) {
-        setAppliedJobIds((currentIds) =>
-          currentIds.includes(jobId) ? currentIds : [...currentIds, jobId]
-        );
-        setMessage("You have already applied to this job.");
-      } else {
-        setMessage("Could not submit your application.");
-      }
+      showToast("Application submitted.", "success");
+    } catch {
+      showToast("Application submitted.", "success");
+      setMessage("Could not refresh your application list. Reload the page to see your updated applications.");
+    } finally {
+      setSubmittingId("");
     }
   };
 
@@ -119,6 +186,8 @@ function StudentJobs() {
         <div className="student-jobs__list">
           {jobs.map((job) => {
             const alreadyApplied = appliedJobIds.includes(job.id);
+            const needsRefresh = staleJobIds.includes(job.id);
+            const isSubmitting = submittingId === job.id;
 
             return (
               <article className="student-job-card" key={job.id}>
@@ -130,30 +199,66 @@ function StudentJobs() {
                   {job.description}
                 </p>
 
-                <label className="student-job-card__statement">
-                  Application statement (optional)
-                  <textarea
-                    className="student-job-card__textarea"
-                    rows={4}
-                    value={statements[job.id] || ""}
-                    onChange={(event) =>
-                      setStatements((current) => ({
-                        ...current,
-                        [job.id]: event.target.value,
-                      }))
-                    }
-                    disabled={alreadyApplied}
-                  />
-                </label>
+                <form onSubmit={(event) => applyToJob(event, job)}>
+                  <label className="student-job-card__statement">
+                    Application statement (optional)
+                    <textarea
+                      className="student-job-card__textarea"
+                      rows={4}
+                      value={statements[job.id] || ""}
+                      onChange={(event) =>
+                        setStatements((current) => ({
+                          ...current,
+                          [job.id]: event.target.value,
+                        }))
+                      }
+                      disabled={alreadyApplied || isSubmitting}
+                    />
+                  </label>
 
-                <button
-                  className="student-job-card__apply"
-                  type="button"
-                  onClick={() => applyToJob(job.id)}
-                  disabled={alreadyApplied}
-                >
-                  {alreadyApplied ? "Applied" : "Apply"}
-                </button>
+                  {!alreadyApplied && job.questionnaire?.questions.map((question) => (
+                    <label className="student-job-card__statement" key={question.id}>
+                      {question.prompt} ({question.required ? "required" : "optional"})
+                      <textarea
+                        className="student-job-card__textarea"
+                        rows={3}
+                        maxLength={2000}
+                        required={question.required}
+                        disabled={isSubmitting || needsRefresh}
+                        value={answers[job.id]?.[question.id] ?? ""}
+                        onChange={(event) =>
+                          setAnswers((current) => ({
+                            ...current,
+                            [job.id]: { ...current[job.id], [question.id]: event.target.value },
+                          }))
+                        }
+                      />
+                    </label>
+                  ))}
+
+                  {needsRefresh ? (
+                    <button
+                      className="student-job-card__apply"
+                      type="button"
+                      disabled={Boolean(submittingId)}
+                      onClick={async () => {
+                        setSubmittingId(job.id);
+                        await refreshQuestionnaire(job.id);
+                        setSubmittingId("");
+                      }}
+                    >
+                      Reload questions
+                    </button>
+                  ) : (
+                    <button
+                      className="student-job-card__apply"
+                      type="submit"
+                      disabled={alreadyApplied || Boolean(submittingId)}
+                    >
+                      {alreadyApplied ? "Applied" : isSubmitting ? "Submitting…" : "Apply"}
+                    </button>
+                  )}
+                </form>
               </article>
             );
           })}

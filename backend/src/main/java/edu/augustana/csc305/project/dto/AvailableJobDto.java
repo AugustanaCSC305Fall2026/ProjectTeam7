@@ -4,6 +4,7 @@ public record AvailableJobDto(
         String id,
         String title,
         String department,
-        String description
+        String description,
+        QuestionnaireDto questionnaire
 ) {
 }
