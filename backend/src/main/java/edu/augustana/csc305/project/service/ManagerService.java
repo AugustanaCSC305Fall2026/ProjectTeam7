@@ -29,6 +29,9 @@ import edu.augustana.csc305.project.dto.ManagerEmployeeOptionDto;
 import edu.augustana.csc305.project.dto.SupervisorAvailabilityDto;
 import edu.augustana.csc305.project.dto.AvailabilityResponse;
 import org.bson.types.ObjectId;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -44,6 +47,7 @@ import java.util.Set;
 
 @Service
 public class ManagerService {
+    private static final Logger logger = LoggerFactory.getLogger(ManagerService.class);
     private static final int MAX_QUESTIONS = 10;
     private static final int MAX_PROMPT_LENGTH = 250;
 
@@ -54,7 +58,29 @@ public class ManagerService {
     private final TimeEntryRepository timeEntryRepository;
     private final ShiftRepository shiftRepository;
     private final ShiftService shiftService;
+    private final NotificationService notificationService;
 
+    @Autowired
+    public ManagerService(
+            JobRepository jobRepository,
+            JobApplicationRepository jobApplicationRepository,
+            EmploymentRepository employmentRepository,
+            UserRepository userRepository,
+            TimeEntryRepository timeEntryRepository,
+            ShiftRepository shiftRepository,
+            ShiftService shiftService,
+            NotificationService notificationService) {
+        this.jobRepository = jobRepository;
+        this.jobApplicationRepository = jobApplicationRepository;
+        this.employmentRepository = employmentRepository;
+        this.userRepository = userRepository;
+        this.timeEntryRepository = timeEntryRepository;
+        this.shiftRepository = shiftRepository;
+        this.shiftService = shiftService;
+        this.notificationService = notificationService;
+    }
+
+    /** Compatibility constructor for focused service tests that do not exercise mail. */
     public ManagerService(
             JobRepository jobRepository,
             JobApplicationRepository jobApplicationRepository,
@@ -63,13 +89,8 @@ public class ManagerService {
             TimeEntryRepository timeEntryRepository,
             ShiftRepository shiftRepository,
             ShiftService shiftService) {
-        this.jobRepository = jobRepository;
-        this.jobApplicationRepository = jobApplicationRepository;
-        this.employmentRepository = employmentRepository;
-        this.userRepository = userRepository;
-        this.timeEntryRepository = timeEntryRepository;
-        this.shiftRepository = shiftRepository;
-        this.shiftService = shiftService;
+        this(jobRepository, jobApplicationRepository, employmentRepository, userRepository,
+                timeEntryRepository, shiftRepository, shiftService, null);
     }
 
     public ManagerJobDto getAssignedJob(ObjectId managerId) {
@@ -163,7 +184,8 @@ public class ManagerService {
     public ManagerJobApplicationDto reviewJobApplication(
             ObjectId managerId,
             String applicationIdValue,
-            String targetStatus) {
+            String targetStatus,
+            Integer payRateCents) {
         if (applicationIdValue == null || !ObjectId.isValid(applicationIdValue)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "INVALID_APPLICATION_ID");
@@ -198,6 +220,16 @@ public class ManagerService {
                     HttpStatus.CONFLICT, "APPLICATION_STATUS_TRANSITION_NOT_ALLOWED");
         }
 
+        if (JobApplication.STATUS_APPROVED.equals(targetStatus)
+                && (payRateCents == null || payRateCents <= 0)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "PAY_RATE_MUST_BE_POSITIVE");
+        }
+
+        User applicant = userRepository.findById(application.getUserId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "APPLICATION_APPLICANT_NOT_FOUND"));
+
         boolean updated = jobApplicationRepository.updateStatusIfCurrentStatusIn(
                 applicationId,
                 job.getId(),
@@ -209,7 +241,58 @@ public class ManagerService {
         }
 
         application.setStatus(targetStatus);
+
+        if (JobApplication.STATUS_APPROVED.equals(targetStatus)) {
+            try {
+                if (!employmentRepository.hasActiveEmploymentForUserAndJob(
+                        applicant.getId(), job.getId())) {
+                    addEmployee(managerId, new ManagerAddEmployeeRequest(
+                            applicant.getId().toHexString(), payRateCents));
+                }
+            } catch (RuntimeException exception) {
+                boolean rolledBack = jobApplicationRepository.updateStatusIfCurrentStatusIn(
+                        applicationId,
+                        job.getId(),
+                        List.of(JobApplication.STATUS_APPROVED),
+                        currentStatus);
+                if (!rolledBack) {
+                    logger.error("Roster creation failed for application {}, and its approved status "
+                                    + "could not be rolled back",
+                            applicationId, exception);
+                }
+                throw exception;
+            }
+        }
+
+        sendApplicationDecisionEmail(applicant, job, targetStatus);
         return toManagerJobApplicationDto(application);
+    }
+
+    private void sendApplicationDecisionEmail(User applicant, Job job, String status) {
+        if (notificationService == null) {
+            logger.warn("Application {} email was not sent because mail notification service is unavailable",
+                    status);
+            return;
+        }
+        if (applicant.getEmail() == null || applicant.getEmail().isBlank()) {
+            logger.warn("Application {} email was not sent because applicant {} has no email address",
+                    status, applicant.getId());
+            return;
+        }
+
+        boolean approved = JobApplication.STATUS_APPROVED.equals(status);
+        String subject = approved ? "Job application approved" : "Job application update";
+        String body = approved
+                ? "Hello " + applicant.getName() + ",\n\nYour application for " + job.getTitle()
+                        + " has been approved. You have been added to the employee roster."
+                : "Hello " + applicant.getName() + ",\n\nYour application for " + job.getTitle()
+                        + " was not approved.";
+        try {
+            notificationService.sendEmail(applicant.getEmail(), subject, body);
+        } catch (RuntimeException exception) {
+            logger.warn("Could not send {} application email to user {} for job {}",
+                    status, applicant.getId(), job.getId(), exception);
+        }
     }
 
     private ManagerJobApplicationDto toManagerJobApplicationDto(

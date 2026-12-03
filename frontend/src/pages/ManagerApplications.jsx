@@ -5,7 +5,7 @@ import QuestionnaireEditor from "../components/QuestionnaireEditor";
 import "./ManagerApplications.css";
 
 const decisionMessages = {
-  APPROVED: "Application approved.",
+  APPROVED: "Application approved and employee added to roster.",
   REJECTED: "Application rejected.",
   WAITLISTED: "Application moved to waitlist.",
 };
@@ -16,6 +16,10 @@ function ManagerApplications() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState("");
+  const [approvalTarget, setApprovalTarget] = useState(null);
+  const [hourlyRate, setHourlyRate] = useState("");
+  const [approvalError, setApprovalError] = useState("");
+  const [assignedJob, setAssignedJob] = useState(null);
 
   const loadApplications = useCallback(async () => {
     setLoading(true);
@@ -42,19 +46,21 @@ function ManagerApplications() {
 
   useEffect(() => {
     loadApplications();
+    api.get("/manager/job").then((response) => setAssignedJob(response.data)).catch(() => {});
   }, [loadApplications]);
 
-  const reviewApplication = async (application, status) => {
+  const reviewApplication = async (application, status, payRateCents = null) => {
     setUpdatingId(application.applicationId);
     setError("");
 
     try {
       await api.patch(
         `/manager/applications/${application.applicationId}`,
-        { status }
+        { status, ...(status === "APPROVED" ? { payRateCents } : {}) }
       );
       showToast(decisionMessages[status] || "Application updated.", "success");
       await loadApplications();
+      return true;
     } catch (err) {
       const responseStatus = err.response?.status;
       if (responseStatus === 401) {
@@ -65,12 +71,37 @@ function ManagerApplications() {
         setError("That application was not found for your assigned job.");
       } else if (responseStatus === 409) {
         setError("That application has already been reviewed. Refresh the list.");
+      } else if (responseStatus === 400 && status === "APPROVED") {
+        setApprovalError("Enter a valid hourly rate greater than zero.");
       } else {
         showToast("Unable to update the application. Please try again.", "error");
       }
+      return false;
     } finally {
       setUpdatingId("");
     }
+  };
+
+  const confirmApproval = async (event) => {
+    event.preventDefault();
+    const rate = Number(hourlyRate);
+    if (!Number.isFinite(rate) || rate <= 0) {
+      setApprovalError("Enter a valid hourly rate greater than zero.");
+      return;
+    }
+    const target = approvalTarget;
+    setApprovalError("");
+    const approved = await reviewApplication(target, "APPROVED", Math.round(rate * 100));
+    if (approved) {
+      setApprovalTarget(null);
+      setHourlyRate("");
+    }
+  };
+
+  const startApproval = (application) => {
+    setApprovalTarget(application);
+    setHourlyRate("");
+    setApprovalError("");
   };
 
   return (
@@ -107,7 +138,6 @@ function ManagerApplications() {
       ) : (
         <div className="manager-applications__list">
           {applications.map((application) => {
-            const isUpdating = updatingId === application.applicationId;
             const isBusy = updatingId !== "";
 
             return (
@@ -154,10 +184,10 @@ function ManagerApplications() {
                   <div className="manager-application-card__actions">
                     <button
                       type="button"
-                      onClick={() => reviewApplication(application, "APPROVED")}
+                      onClick={() => startApproval(application)}
                       disabled={isBusy}
                     >
-                      {isUpdating ? "Updating..." : "Approve"}
+                      Approve
                     </button>
                     <button
                       className="manager-application-card__waitlist"
@@ -182,10 +212,10 @@ function ManagerApplications() {
                   <div className="manager-application-card__actions">
                     <button
                       type="button"
-                      onClick={() => reviewApplication(application, "APPROVED")}
+                      onClick={() => startApproval(application)}
                       disabled={isBusy}
                     >
-                      {isUpdating ? "Updating..." : "Approve"}
+                      Approve
                     </button>
                     <button
                       className="manager-application-card__reject"
@@ -200,6 +230,44 @@ function ManagerApplications() {
               </article>
             );
           })}
+        </div>
+      )}
+
+      {approvalTarget && (
+        <div className="manager-approval-modal__backdrop" role="presentation">
+          <section
+            className="manager-approval-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="manager-approval-title"
+          >
+            <h2 id="manager-approval-title">Approve Application</h2>
+            <p><strong>Applicant:</strong> {approvalTarget.applicantName}</p>
+            <p><strong>Job:</strong> {assignedJob?.title || "Your assigned job"}</p>
+            <form onSubmit={confirmApproval}>
+              <label>
+                Hourly Pay Rate ($)
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  required
+                  value={hourlyRate}
+                  onChange={(event) => setHourlyRate(event.target.value)}
+                  disabled={updatingId !== ""}
+                />
+              </label>
+              {approvalError && <p className="manager-approval-modal__error" role="alert">{approvalError}</p>}
+              <div className="manager-approval-modal__actions">
+                <button type="button" onClick={() => setApprovalTarget(null)} disabled={updatingId !== ""}>
+                  Cancel
+                </button>
+                <button type="submit" disabled={updatingId !== ""}>
+                  {updatingId ? "Approving…" : "Approve & Add Employee"}
+                </button>
+              </div>
+            </form>
+          </section>
         </div>
       )}
     </section>

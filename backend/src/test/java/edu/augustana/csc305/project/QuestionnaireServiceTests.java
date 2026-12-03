@@ -12,6 +12,7 @@ import edu.augustana.csc305.project.model.Questionnaire;
 import edu.augustana.csc305.project.model.User;
 import edu.augustana.csc305.project.repository.JobApplicationRepository;
 import edu.augustana.csc305.project.repository.JobRepository;
+import edu.augustana.csc305.project.repository.EmploymentRepository;
 import edu.augustana.csc305.project.repository.UserRepository;
 import edu.augustana.csc305.project.service.JobApplicationService;
 import edu.augustana.csc305.project.service.ManagerService;
@@ -35,9 +36,10 @@ class QuestionnaireServiceTests {
     private final JobRepository jobs = mock(JobRepository.class);
     private final JobApplicationRepository applications = mock(JobApplicationRepository.class);
     private final UserRepository users = mock(UserRepository.class);
+    private final EmploymentRepository employments = mock(EmploymentRepository.class);
     private final JobApplicationService studentService = new JobApplicationService(jobs, applications);
     private final ManagerService managerService =
-            new ManagerService(jobs, applications, null, users, null, null, null);
+            new ManagerService(jobs, applications, employments, users, null, null, null);
     private final ObjectId studentId = new ObjectId();
     private final ObjectId managerId = new ObjectId();
     private final ObjectId otherManagerId = new ObjectId();
@@ -204,8 +206,9 @@ class QuestionnaireServiceTests {
         assertTrue(waitlisted.questionnaireAnswers().isEmpty());
         when(applications.updateStatusIfCurrentStatusIn(legacy.getId(), job.getId(),
                 List.of(JobApplication.STATUS_WAITLISTED), JobApplication.STATUS_APPROVED)).thenReturn(true);
+        when(employments.hasActiveEmploymentForUserAndJob(studentId, job.getId())).thenReturn(true);
         assertEquals(JobApplication.STATUS_APPROVED, managerService.reviewJobApplication(
-                managerId, legacy.getId().toHexString(), JobApplication.STATUS_APPROVED).status());
+                managerId, legacy.getId().toHexString(), JobApplication.STATUS_APPROVED, 1500).status());
     }
 
     @Test

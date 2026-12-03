@@ -14,11 +14,19 @@ import org.springframework.stereotype.Service;
 import edu.augustana.csc305.project.dto.CreateShiftRequestDto;
 
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class ShiftService {
+
+    private static final Logger logger = LoggerFactory.getLogger(ShiftService.class);
 
     private final ShiftRepository shiftRepository;
     private final EmploymentRepository employmentRepository;
@@ -35,21 +43,6 @@ public class ShiftService {
         this.jobRepository = jobRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
-    }
-        public Shift createShift(
-        CreateShiftRequestDto request,
-        ObjectId supervisorId) {
-
-    if (request == null
-            || request.startAt() == null
-            || request.endAt() == null
-            || !request.endAt().isAfter(request.startAt())) {
-        throw new ShiftException(
-                HttpStatus.UNPROCESSABLE_ENTITY,
-                "INVALID_RANGE"
-        );
-        this.notificationService = notificationService;
-        this.userRepository = userRepository;
     }
 
     public Shift createShift(
@@ -140,12 +133,20 @@ public class ShiftService {
 
         shiftRepository.storeShift(shift);
 
-        if (employmentId != null) {Employment employment = employmentRepository.findById(employmentId).orElse(null);
-
-            if (employment != null) {User user = userRepository.findById(employment.getUserId()).orElse(null);
-
-                try {notificationService.sendEmail(user.getEmail(), "New Shift Assigned", "You have been assigned a new shift.");
-                } catch (Exception e) {e.printStackTrace();}
+        if (employmentId != null) {
+            Employment employment = employmentRepository.findById(employmentId).orElse(null);
+            if (employment != null) {
+                User user = userRepository.findById(employment.getUserId()).orElse(null);
+                if (user != null && user.getEmail() != null && !user.getEmail().isBlank()) {
+                    try {
+                        notificationService.sendEmail(user.getEmail(), "New Shift Assigned",
+                                "You have been assigned a new shift from "
+                                        + shift.getStartAt() + " to " + shift.getEndAt() + ".");
+                    } catch (RuntimeException exception) {
+                        logger.warn("Could not email assigned-shift notification to user {}",
+                                user.getId(), exception);
+                    }
+                }
             }
         }
 
@@ -196,41 +197,61 @@ public class ShiftService {
 
         shiftRepository.updateShift(shift);
 
-        for (Employment coworker :
-                employmentRepository.findActiveByJobId(
-                        shift.getJobId())) {
+        Job job = jobRepository.findById(shift.getJobId()).orElse(null);
+        if (job == null) {
+            logger.warn("Cannot notify coworkers about offered shift {}: job {} was not found",
+                    shift.getId(), shift.getJobId());
+            return shift;
+        }
 
-            // Don't email the person offering the shift
-            if (coworker.getId().equals(employment.getId())) {
+        Set<ObjectId> notifiedUserIds = new HashSet<>();
+        for (Employment coworker : employmentRepository.findActiveByJobId(shift.getJobId())) {
+            if (coworker.getUserId().equals(userId)
+                    || !isEligibleForOfferedShift(coworker, shift)
+                    || !notifiedUserIds.add(coworker.getUserId())) {
                 continue;
             }
 
-            User coworkerUser =
-                    userRepository.findById(
-                                    coworker.getUserId())
-                            .orElse(null);
-
-            if (coworkerUser == null) {
+            User coworkerUser = userRepository.findById(coworker.getUserId()).orElse(null);
+            if (coworkerUser == null
+                    || !coworkerUser.isShiftEmailNotifications()
+                    || coworkerUser.getEmail() == null
+                    || coworkerUser.getEmail().isBlank()) {
                 continue;
             }
 
+            String start = DateTimeFormatter.ISO_OFFSET_DATE_TIME
+                    .withZone(ZoneOffset.UTC).format(shift.getStartAt());
+            String end = DateTimeFormatter.ISO_OFFSET_DATE_TIME
+                    .withZone(ZoneOffset.UTC).format(shift.getEndAt());
             try {
-
                 notificationService.sendEmail(
                         coworkerUser.getEmail(),
-                        "Open Shift Available",
-                        "A shift has been offered by another employee. "
-                                + "Check the Open Shifts page to claim it."
-                );
-
-            } catch (Exception e) {
-
-                e.printStackTrace();
-
+                        "Open Shift Available: " + job.getTitle(),
+                        "An employee has offered a shift for " + job.getTitle() + ".\n"
+                                + "Shift: " + start + " to " + end + " (UTC).\n"
+                                + "Open the app's Shifts page to see whether it is available for you to claim.");
+            } catch (RuntimeException exception) {
+                logger.warn("Could not send offered-shift notification to user {} for shift {}",
+                        coworkerUser.getId(), shift.getId(), exception);
             }
         }
 
         return shift;
+    }
+
+    private boolean isEligibleForOfferedShift(Employment employment, Shift offeredShift) {
+        if (!employment.isActive()) {
+            return false;
+        }
+        for (Shift existingShift : shiftRepository.findByEmploymentId(employment.getId())) {
+            if (existingShift.getStatus() != ShiftStatus.CANCELLED
+                    && existingShift.getStartAt().isBefore(offeredShift.getEndAt())
+                    && existingShift.getEndAt().isAfter(offeredShift.getStartAt())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public Shift withdrawOffer(

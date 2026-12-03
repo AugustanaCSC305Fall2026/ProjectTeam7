@@ -4,18 +4,14 @@ import StudentLayout from "../components/StudentLayout";
 import { useToast } from "../components/ToastContext";
 import "./Availability.css";
 
-const days = [
-  ["MONDAY", "Monday"],
-  ["TUESDAY", "Tuesday"],
-  ["WEDNESDAY", "Wednesday"],
-  ["THURSDAY", "Thursday"],
-  ["FRIDAY", "Friday"],
-  ["SATURDAY", "Saturday"],
-  ["SUNDAY", "Sunday"],
-];
+const today = () => {
+  const now = new Date();
+  const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return localDate.toISOString().slice(0, 10);
+};
 
 const blankWindow = () => ({
-  dayOfWeek: "MONDAY",
+  date: today(),
   startTime: "09:00",
   endTime: "17:00",
 });
@@ -26,12 +22,15 @@ function Availability() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [hasLegacyAvailability, setHasLegacyAvailability] = useState(false);
 
   useEffect(() => {
     const loadAvailability = async () => {
       try {
         const response = await api.get("/availability/me");
-        setWindows(response.data.windows || []);
+        const savedWindows = response.data.windows || [];
+        setHasLegacyAvailability(savedWindows.some((window) => !window.date));
+        setWindows(savedWindows.filter((window) => window.date));
       } catch (requestError) {
         console.error(requestError);
         setError("Unable to load your availability. Please try again.");
@@ -64,11 +63,11 @@ function Availability() {
     event.preventDefault();
     setError("");
 
-    const invalidWindow = windows.find((window) => !window.dayOfWeek ||
+    const invalidWindow = windows.find((window) => !window.date ||
       !window.startTime || !window.endTime || window.endTime <= window.startTime);
 
     if (invalidWindow) {
-      setError("Each availability window needs a day and an end time after its start time.");
+      setError("Each availability window needs a date and an end time after its start time.");
       return;
     }
 
@@ -76,6 +75,7 @@ function Availability() {
     try {
       const response = await api.post("/availability", { windows });
       setWindows(response.data.windows || windows);
+      setHasLegacyAvailability(false);
       showToast("Availability saved.", "success");
     } catch (requestError) {
       console.error(requestError);
@@ -93,9 +93,9 @@ function Availability() {
       <section className="availability-form-card">
         <div className="availability-heading">
           <div>
-            <span className="availability-label">WEEKLY AVAILABILITY</span>
+            <span className="availability-label">DATE-SPECIFIC AVAILABILITY</span>
             <h2>Your available times</h2>
-            <p>Add each day and time range when you can work.</p>
+            <p>Add the specific dates and time ranges when you can work.</p>
           </div>
           <span className="availability-count">
             {windows.length} {windows.length === 1 ? "window" : "windows"}
@@ -106,6 +106,11 @@ function Availability() {
           <div className="availability-empty">Loading your availability…</div>
         ) : (
           <form onSubmit={saveAvailability}>
+            {hasLegacyAvailability && (
+              <p className="availability-legacy-note" role="status">
+                Your previous weekly availability cannot be converted to specific dates. Add your dates below and save to replace it.
+              </p>
+            )}
             {windows.length === 0 ? (
               <div className="availability-empty">
                 No availability added yet. Add a time range to get started.
@@ -113,17 +118,14 @@ function Availability() {
             ) : (
               <div className="availability-window-list">
                 {windows.map((window, index) => (
-                  <div className="availability-window" key={`${window.dayOfWeek}-${index}`}>
+                  <div className="availability-window" key={`${window.date}-${index}`}>
                     <label>
-                      Day
-                      <select
-                        value={window.dayOfWeek}
-                        onChange={(event) => updateWindow(index, "dayOfWeek", event.target.value)}
-                      >
-                        {days.map(([value, label]) => (
-                          <option value={value} key={value}>{label}</option>
-                        ))}
-                      </select>
+                      Date
+                      <input
+                        type="date"
+                        value={window.date}
+                        onChange={(event) => updateWindow(index, "date", event.target.value)}
+                      />
                     </label>
 
                     <label>
@@ -148,7 +150,7 @@ function Availability() {
                       type="button"
                       className="availability-remove"
                       onClick={() => removeWindow(index)}
-                      aria-label={`Remove ${window.dayOfWeek.toLowerCase()} availability`}
+                      aria-label={`Remove availability for ${window.date || "selected date"}`}
                     >
                       Remove
                     </button>

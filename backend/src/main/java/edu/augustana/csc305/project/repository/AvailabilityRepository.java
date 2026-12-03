@@ -19,7 +19,7 @@ public class AvailabilityRepository {
     public AvailabilityRepository(MongoDatabaseFactory factory) {
         MongoDatabase database = factory.getMongoDatabase();
         availabilities = database.getCollection("availabilities", Availability.class);
-        availabilities.createIndex(Indexes.ascending("userId", "dayOfWeek", "startTime"));
+        availabilities.createIndex(Indexes.ascending("userId", "date", "startTime"));
     }
 
     public List<Availability> findByUserId(ObjectId userId) {

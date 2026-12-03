@@ -109,8 +109,9 @@ public class ManagerController {
             @RequestBody ManagerReviewJobApplicationRequest request) {
         ObjectId managerId = new ObjectId(authenticatedUser.id());
         String status = request == null ? null : request.status();
+        Integer payRateCents = request == null ? null : request.payRateCents();
         return managerService.reviewJobApplication(
-                managerId, applicationId, status);
+                managerId, applicationId, status, payRateCents);
     }
 
     @GetMapping("/employees")

@@ -13,7 +13,7 @@ import edu.augustana.csc305.project.repository.UserRepository;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
@@ -33,15 +33,18 @@ public class AvailabilityService {
 
     public AvailabilityResponse getForUser(ObjectId userId) {
         List<AvailabilityWindowDto> windows = repository.findByUserId(userId).stream()
-                .sorted(Comparator.comparingInt(window -> parseDay(window.getDayOfWeek()).getValue()))
+                .sorted(Comparator.comparing(Availability::getDate,
+                                Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Availability::getStartTime))
                 .map(window -> new AvailabilityWindowDto(
-                        window.getDayOfWeek(), window.getStartTime(), window.getEndTime()))
+                        window.getDate(), window.getStartTime(), window.getEndTime()))
                 .toList();
         return new AvailabilityResponse(userId.toHexString(), windows);
     }
 
     public List<SupervisorAvailabilityDto> getAllForSupervisor() {
     Map<ObjectId, List<Availability>> byUser = repository.findAll().stream()
+            .filter(window -> isValidDate(window.getDate()))
             .collect(Collectors.groupingBy(Availability::getUserId));
 
     return byUser.entrySet().stream()
@@ -62,12 +65,10 @@ public class AvailabilityService {
                 }
 
                 List<AvailabilityWindowDto> windows = entry.getValue().stream()
-                        .sorted(Comparator
-                                .comparingInt((Availability window) ->
-                                        parseDay(window.getDayOfWeek()).getValue())
+                        .sorted(Comparator.comparing(Availability::getDate)
                                 .thenComparing(Availability::getStartTime))
                         .map(window -> new AvailabilityWindowDto(
-                                window.getDayOfWeek(),
+                                window.getDate(),
                                 window.getStartTime(),
                                 window.getEndTime()))
                         .toList();
@@ -87,19 +88,19 @@ public class AvailabilityService {
         }
 
         List<Availability> windows = request.windows().stream().map(window -> {
-            if (window == null || window.dayOfWeek() == null
+            if (window == null || window.date() == null
                     || window.startTime() == null || window.endTime() == null) {
-                throw new IllegalArgumentException("Each availability window needs a day and start/end time");
+                throw new IllegalArgumentException("Each availability window needs a date and start/end time");
             }
 
-            DayOfWeek day = parseDay(window.dayOfWeek());
+            LocalDate date = parseDate(window.date());
             LocalTime start = parseTime(window.startTime());
             LocalTime end = parseTime(window.endTime());
             if (!end.isAfter(start)) {
                 throw new IllegalArgumentException("Availability end time must be after start time");
             }
 
-            return new Availability(new ObjectId(), userId, day.name(),
+            return new Availability(new ObjectId(), userId, date.toString(),
                     start.toString(), end.toString());
         }).toList();
 
@@ -107,11 +108,23 @@ public class AvailabilityService {
         return getForUser(userId);
     }
 
-    private DayOfWeek parseDay(String value) {
+    private LocalDate parseDate(String value) {
         try {
-            return DayOfWeek.valueOf(value.trim().toUpperCase());
-        } catch (IllegalArgumentException exception) {
-            throw new IllegalArgumentException("Invalid day of week: " + value);
+            return LocalDate.parse(value.trim());
+        } catch (Exception exception) {
+            throw new IllegalArgumentException("Dates must use YYYY-MM-DD format");
+        }
+    }
+
+    private boolean isValidDate(String value) {
+        if (value == null) {
+            return false;
+        }
+        try {
+            LocalDate.parse(value);
+            return true;
+        } catch (Exception ignored) {
+            return false;
         }
     }
 

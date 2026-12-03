@@ -82,11 +82,7 @@ function ManagerCalendar() {
     });
 
     const getAvailabilityForDay = (day) => {
-        const date = new Date(year, month, day);
-
-        const dayOfWeek = date
-            .toLocaleDateString("en-US", { weekday: "long" })
-            .toUpperCase();
+        const date = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
         return availability
             .filter((employee) =>
@@ -95,7 +91,7 @@ function ManagerCalendar() {
             )
             .flatMap((employee) =>
                 employee.windows
-                    .filter((window) => window.dayOfWeek === dayOfWeek)
+                    .filter((window) => window.date === date)
                     .map((window) => ({
                         employeeId: employee.userId,
                         employeeName: employee.employeeName,

@@ -28,6 +28,8 @@ import ManagerHours from "./pages/ManagerHours";
 import ManagerShifts from "./pages/ManagerShifts";
 import ManagerApplications from "./pages/ManagerApplications";
 import ManagerCalendar from "./pages/ManagerCalendar";
+import ManagerAvailability from "./pages/ManagerAvailability";
+import ManagerReports from "./pages/ManagerReports";
 import StudentJobs from "./pages/StudentJobs";
 
 const SupervisorManagement = lazy(() => import("./pages/SupervisorManagement"));
@@ -127,6 +129,10 @@ const router = createHashRouter([
         element: <ManagerEmployees />,
       },
       {
+        path: "availability",
+        element: <ManagerAvailability />,
+      },
+      {
         path: "hours",
         element: <ManagerHours />,
       },
@@ -145,6 +151,10 @@ const router = createHashRouter([
       {
         path: "applications",
         element: <ManagerApplications />,
+      },
+      {
+        path: "reports",
+        element: <ManagerReports />,
       },
     {
       path: "messages",
