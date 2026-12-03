@@ -26,15 +26,15 @@ public class AdminEmploymentService {
     private final JobRepository jobRepository;
     private final EmploymentRepository employmentRepository;
     private final PasswordEncoder passwordEncoder;
+    private final NotificationService notificationService;
 
-    public AdminEmploymentService(UserRepository userRepository,
-                                  JobRepository jobRepository,
-                                  EmploymentRepository employmentRepository,
-                                  PasswordEncoder passwordEncoder) {
+
+    public AdminEmploymentService(UserRepository userRepository, JobRepository jobRepository, EmploymentRepository employmentRepository, PasswordEncoder passwordEncoder, NotificationService notificationService) {
         this.userRepository = userRepository;
         this.jobRepository = jobRepository;
         this.employmentRepository = employmentRepository;
         this.passwordEncoder = passwordEncoder;
+        this.notificationService = notificationService;
     }
 
     public List<AdminUserDto> getUsers() {
@@ -166,6 +166,10 @@ public class AdminEmploymentService {
         Employment employment = new Employment(
                 null, user.getId(), job.getId(), request.payRateCents(), new Date(), true);
         employmentRepository.storeEmployment(employment);
+        try {
+            notificationService.sendEmail(user.getEmail(), "Congratulations! You're Hired", "Hello " + user.getFirstName() + ",\n\nCongratulations! You have been hired for the position of " + job.getTitle() + ".\n\nWelcome to the team!");
+        } catch (Exception e) {e.printStackTrace();}
+
         return toDto(employment);
     }
 

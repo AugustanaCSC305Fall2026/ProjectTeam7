@@ -19,6 +19,7 @@ public class User {
     private String email;  // Unique: see the index created in UserRepository.
     private String passwordHash;
     private List<String> roles;
+    private boolean shiftEmailNotifications = true;
 
     public User() { }
 
@@ -66,4 +67,6 @@ public class User {
         return String.join(" ", firstName == null ? "" : firstName,
                 lastName == null ? "" : lastName).trim();
     }
+    public boolean isShiftEmailNotifications() {return shiftEmailNotifications;}
+    public void setShiftEmailNotifications(boolean shiftEmailNotifications) {this.shiftEmailNotifications = shiftEmailNotifications;}
 }

@@ -26,6 +26,7 @@ function MessageThread({
     currentUserId = "";
   }
 
+
   if (!conversation) {
     return (
       <section className="messaging-ui__thread messaging-ui__thread--empty" aria-label="Message thread">
