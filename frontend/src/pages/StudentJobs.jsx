@@ -119,6 +119,20 @@ function StudentJobs() {
     }
   };
 
+  const formatApplicationDate = (application) => {
+    const submittedAt = application.submittedAt || application.createdAt;
+
+    if (!submittedAt) {
+      return "Date unavailable";
+    }
+
+    return new Date(submittedAt).toLocaleDateString([], {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
   return (
     <StudentLayout
       title="Available Jobs"
@@ -130,140 +144,188 @@ function StudentJobs() {
         </p>
       )}
 
-      <section className="student-jobs__applications" aria-labelledby="my-applications-heading">
-        <div className="student-jobs__section-heading">
-          <h2 id="my-applications-heading">My Applications</h2>
-          <p>Track the jobs you have applied to and their current status.</p>
-        </div>
-
-        {loading ? (
-          <p className="student-jobs__state">Loading your applications…</p>
-        ) : applications.length === 0 ? (
-          <p className="student-jobs__state">
-            You have not applied to any jobs yet.
-          </p>
-        ) : (
-          <div className="student-jobs__application-list">
-            {applications.map((application) => (
-              <article
-                className="student-application-card"
-                key={application.applicationId}
-              >
-                <div>
-                  <h3>{application.jobTitle}</h3>
-                  <p className="student-application-card__department">
-                    {application.department}
-                  </p>
-                </div>
-                <span
-                  className={`student-application-card__status student-application-card__status--${application.status.toLowerCase()}`}
-                >
-                  {application.status}
-                </span>
-                {application.applicationStatement && (
-                  <p className="student-application-card__statement">
-                    {application.applicationStatement}
-                  </p>
-                )}
-              </article>
-            ))}
+      <div className="student-jobs">
+        <section className="student-jobs__applications" aria-labelledby="my-applications-heading">
+          <div className="student-jobs__section-heading">
+            <div>
+              <span className="student-jobs__eyebrow">APPLICATIONS</span>
+              <h2 id="my-applications-heading">My Applications</h2>
+              <p>Track the jobs you have applied to and their current status.</p>
+            </div>
+            {!loading && (
+              <span className="student-jobs__section-count">
+                {applications.length} {applications.length === 1 ? "application" : "applications"}
+              </span>
+            )}
           </div>
-        )}
-      </section>
 
-      <div className="student-jobs__section-heading student-jobs__available-heading">
-        <h2>Available Jobs</h2>
-        <p>Browse open campus jobs and submit an application.</p>
-      </div>
-
-      {loading ? (
-        <p className="student-jobs__state">Loading available jobs…</p>
-      ) : jobs.length === 0 ? (
-        <p className="student-jobs__state">
-          No jobs are currently accepting applications.
-        </p>
-      ) : (
-        <div className="student-jobs__list">
-          {jobs.map((job) => {
-            const alreadyApplied = appliedJobIds.includes(job.id);
-            const needsRefresh = staleJobIds.includes(job.id);
-            const isSubmitting = submittingId === job.id;
-
-            return (
-              <article className="student-job-card" key={job.id}>
-                <h2 className="student-job-card__title">{job.title}</h2>
-                <p className="student-job-card__department">
-                  {job.department}
-                </p>
-                <p className="student-job-card__description">
-                  {job.description}
-                </p>
-
-                <form onSubmit={(event) => applyToJob(event, job)}>
-                  <label className="student-job-card__statement">
-                    Application statement (optional)
-                    <textarea
-                      className="student-job-card__textarea"
-                      rows={4}
-                      value={statements[job.id] || ""}
-                      onChange={(event) =>
-                        setStatements((current) => ({
-                          ...current,
-                          [job.id]: event.target.value,
-                        }))
-                      }
-                      disabled={alreadyApplied || isSubmitting}
-                    />
-                  </label>
-
-                  {!alreadyApplied && job.questionnaire?.questions.map((question) => (
-                    <label className="student-job-card__statement" key={question.id}>
-                      {question.prompt} ({question.required ? "required" : "optional"})
-                      <textarea
-                        className="student-job-card__textarea"
-                        rows={3}
-                        maxLength={2000}
-                        required={question.required}
-                        disabled={isSubmitting || needsRefresh}
-                        value={answers[job.id]?.[question.id] ?? ""}
-                        onChange={(event) =>
-                          setAnswers((current) => ({
-                            ...current,
-                            [job.id]: { ...current[job.id], [question.id]: event.target.value },
-                          }))
-                        }
-                      />
-                    </label>
-                  ))}
-
-                  {needsRefresh ? (
-                    <button
-                      className="student-job-card__apply"
-                      type="button"
-                      disabled={Boolean(submittingId)}
-                      onClick={async () => {
-                        setSubmittingId(job.id);
-                        await refreshQuestionnaire(job.id);
-                        setSubmittingId("");
-                      }}
+          {loading ? (
+            <p className="student-jobs__state">Loading your applications…</p>
+          ) : applications.length === 0 ? (
+            <p className="student-jobs__state">
+              You have not applied to any jobs yet.
+            </p>
+          ) : (
+            <div className="student-jobs__application-list">
+              {applications.map((application) => (
+                <article
+                  className="student-application-card"
+                  key={application.applicationId}
+                >
+                  <div className="student-application-card__main">
+                    <div>
+                      <h3>{application.jobTitle}</h3>
+                      <p className="student-application-card__department">
+                        {application.department || "Campus employment"}
+                      </p>
+                    </div>
+                    <span
+                      className={`student-application-card__status student-application-card__status--${application.status.toLowerCase()}`}
                     >
-                      Reload questions
-                    </button>
-                  ) : (
-                    <button
-                      className="student-job-card__apply"
-                      type="submit"
-                      disabled={alreadyApplied || Boolean(submittingId)}
-                    >
-                      {alreadyApplied ? "Applied" : isSubmitting ? "Submitting…" : "Apply"}
-                    </button>
+                      {application.status}
+                    </span>
+                  </div>
+
+                  <div className="student-application-card__meta">
+                    <span>Applied {formatApplicationDate(application)}</span>
+                    <span>Application ID · {application.applicationId.slice(-6)}</span>
+                  </div>
+
+                  {application.applicationStatement && (
+                    <p className="student-application-card__statement">
+                      {application.applicationStatement}
+                    </p>
                   )}
-                </form>
-              </article>
-            );
-          })}
-        </div>
-      )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="student-jobs__available" aria-labelledby="available-jobs-heading">
+          <div className="student-jobs__section-heading">
+            <div>
+              <span className="student-jobs__eyebrow">OPEN POSITIONS</span>
+              <h2 id="available-jobs-heading">Available Jobs</h2>
+              <p>Find your next campus role and submit an application.</p>
+            </div>
+            {!loading && (
+              <span className="student-jobs__section-count">
+                {jobs.length} {jobs.length === 1 ? "position" : "positions"}
+              </span>
+            )}
+          </div>
+
+          {loading ? (
+            <p className="student-jobs__state">Loading available jobs…</p>
+          ) : jobs.length === 0 ? (
+            <p className="student-jobs__state">
+              No jobs are currently accepting applications.
+            </p>
+          ) : (
+            <div className="student-jobs__list">
+              {jobs.map((job) => {
+                const alreadyApplied = appliedJobIds.includes(job.id);
+                const existingApplication = applications.find(
+                  (application) => application.jobId === job.id
+                );
+                const needsRefresh = staleJobIds.includes(job.id);
+                const isSubmitting = submittingId === job.id;
+
+                return (
+                  <article className="student-job-card" key={job.id}>
+                    <div className="student-job-card__header">
+                      <div>
+                        <h3 className="student-job-card__title">{job.title}</h3>
+                        <p className="student-job-card__department">
+                          {job.department || "Campus employment"}
+                        </p>
+                      </div>
+                      <span className={`student-job-card__badge${alreadyApplied ? " student-job-card__badge--applied" : ""}`}>
+                        {alreadyApplied ? "Applied" : "Open"}
+                      </span>
+                    </div>
+                    <p className="student-job-card__description">
+                      {job.description || "Help support the campus community in this student employment role."}
+                    </p>
+
+                    <form onSubmit={(event) => applyToJob(event, job)}>
+                      {alreadyApplied ? (
+                        <div className="student-job-card__statement">
+                          Application statement <span>(submitted)</span>
+                          <div className="student-job-card__submitted-statement">
+                            {existingApplication?.applicationStatement || "No statement was included."}
+                          </div>
+                        </div>
+                      ) : (
+                        <label className="student-job-card__statement">
+                          Application statement <span>(optional)</span>
+                          <textarea
+                            className="student-job-card__textarea"
+                            rows={4}
+                            placeholder="Tell the hiring team why this role interests you."
+                            value={statements[job.id] || ""}
+                            onChange={(event) =>
+                              setStatements((current) => ({
+                                ...current,
+                                [job.id]: event.target.value,
+                              }))
+                            }
+                            disabled={isSubmitting}
+                          />
+                        </label>
+                      )}
+
+                      {!alreadyApplied && job.questionnaire?.questions.map((question) => (
+                        <label className="student-job-card__statement" key={question.id}>
+                          {question.prompt} <span>({question.required ? "required" : "optional"})</span>
+                          <textarea
+                            className="student-job-card__textarea"
+                            rows={3}
+                            maxLength={2000}
+                            required={question.required}
+                            disabled={isSubmitting || needsRefresh}
+                            value={answers[job.id]?.[question.id] ?? ""}
+                            onChange={(event) =>
+                              setAnswers((current) => ({
+                                ...current,
+                                [job.id]: { ...current[job.id], [question.id]: event.target.value },
+                              }))
+                            }
+                          />
+                        </label>
+                      ))}
+
+                      {needsRefresh ? (
+                        <button
+                          className="student-job-card__apply"
+                          type="button"
+                          disabled={Boolean(submittingId)}
+                          onClick={async () => {
+                            setSubmittingId(job.id);
+                            await refreshQuestionnaire(job.id);
+                            setSubmittingId("");
+                          }}
+                        >
+                          Reload questions
+                        </button>
+                      ) : (
+                        <button
+                          className="student-job-card__apply"
+                          type="submit"
+                          disabled={alreadyApplied || Boolean(submittingId)}
+                        >
+                          {alreadyApplied ? "Already applied" : isSubmitting ? "Submitting…" : "Apply now"}
+                        </button>
+                      )}
+                    </form>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </StudentLayout>
   );
 }
