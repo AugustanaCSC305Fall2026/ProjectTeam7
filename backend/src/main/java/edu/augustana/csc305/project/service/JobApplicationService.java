@@ -63,7 +63,8 @@ public class JobApplicationService {
                             job.getTitle(),
                             job.getDepartment(),
                             application.getApplicationStatement(),
-                            application.getStatus());
+                            application.getStatus(),
+                            application.getCreatedAt());
                 })
                 .toList();
     }

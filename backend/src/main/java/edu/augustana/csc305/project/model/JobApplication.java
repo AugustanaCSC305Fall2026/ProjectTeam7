@@ -4,6 +4,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.time.Instant;
 import java.util.List;
 
 @Document(collection = "jobApplications")
@@ -20,6 +21,7 @@ public class JobApplication {
     private ObjectId jobId;
     private String applicationStatement = "";
     private String status = STATUS_PENDING;
+    private Instant createdAt;
     private String questionnaireRevision;
     private List<QuestionAnswer> questionnaireAnswers = List.of();
 
@@ -33,6 +35,7 @@ public class JobApplication {
         this.applicationStatement = applicationStatement == null
                 ? ""
                 : applicationStatement;
+        this.createdAt = Instant.now();
     }
 
     public ObjectId getId() {
@@ -71,6 +74,14 @@ public class JobApplication {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
     }
 
     public String getQuestionnaireRevision() {
