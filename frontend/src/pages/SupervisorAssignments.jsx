@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
 import "./SupervisorAssignments.css";
 
 function SupervisorAssignments() {
+  const { showToast } = useToast();
   const [users, setUsers] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [form, setForm] = useState({
@@ -12,7 +14,6 @@ function SupervisorAssignments() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -48,7 +49,6 @@ function SupervisorAssignments() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setMessage("");
     setError("");
 
     const hourlyRate = Number(form.hourlyRate);
@@ -65,9 +65,7 @@ function SupervisorAssignments() {
         payRateCents: Math.round(hourlyRate * 100),
       });
 
-      const student = users.find((user) => user.id === form.userId);
-      const job = jobs.find((item) => item.id === form.jobId);
-      setMessage(`${student?.firstName} ${student?.lastName} was assigned to ${job?.title}.`);
+      showToast("Job assignment created.", "success");
       setForm({ userId: "", jobId: "", hourlyRate: "" });
     } catch (err) {
       const status = err.response?.status;
@@ -83,8 +81,10 @@ function SupervisorAssignments() {
         setError("Your session has expired. Please log in again.");
       } else if (status === 403) {
         setError("Your account is not authorized to manage job assignments.");
+      } else if (errors[code]) {
+        setError(errors[code]);
       } else {
-        setError(errors[code] || "Unable to create the job assignment.");
+        showToast("Unable to create the job assignment. Please try again.", "error");
       }
     } finally {
       setSaving(false);
@@ -100,7 +100,6 @@ function SupervisorAssignments() {
         </div>
       </div>
 
-      {message && <p className="assignment-message" role="status">{message}</p>}
       {error && <p className="assignment-error" role="alert">{error}</p>}
 
       {loading ? (

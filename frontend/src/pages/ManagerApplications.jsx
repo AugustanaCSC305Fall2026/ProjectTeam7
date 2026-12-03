@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
+import QuestionnaireEditor from "../components/QuestionnaireEditor";
 import "./ManagerApplications.css";
 
-const decisionLabels = {
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  WAITLISTED: "added to the waitlist",
+const decisionMessages = {
+  APPROVED: "Application approved.",
+  REJECTED: "Application rejected.",
+  WAITLISTED: "Application moved to waitlist.",
 };
 
 function ManagerApplications() {
+  const { showToast } = useToast();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [updatingId, setUpdatingId] = useState("");
 
   const loadApplications = useCallback(async () => {
@@ -45,16 +47,13 @@ function ManagerApplications() {
   const reviewApplication = async (application, status) => {
     setUpdatingId(application.applicationId);
     setError("");
-    setMessage("");
 
     try {
       await api.patch(
         `/manager/applications/${application.applicationId}`,
         { status }
       );
-      setMessage(
-        `${application.applicantName}'s application was ${decisionLabels[status]}.`
-      );
+      showToast(decisionMessages[status] || "Application updated.", "success");
       await loadApplications();
     } catch (err) {
       const responseStatus = err.response?.status;
@@ -67,7 +66,7 @@ function ManagerApplications() {
       } else if (responseStatus === 409) {
         setError("That application has already been reviewed. Refresh the list.");
       } else {
-        setError("Unable to update the application. Please try again.");
+        showToast("Unable to update the application. Please try again.", "error");
       }
     } finally {
       setUpdatingId("");
@@ -81,11 +80,8 @@ function ManagerApplications() {
         <p>Review applicants for your assigned job.</p>
       </header>
 
-      {message && (
-        <p className="manager-applications__message" role="status">
-          {message}
-        </p>
-      )}
+      <QuestionnaireEditor />
+
       {error && (
         <p className="manager-applications__error" role="alert">
           {error}
@@ -139,6 +135,20 @@ function ManagerApplications() {
                     {application.applicationStatement || "No statement provided."}
                   </p>
                 </div>
+
+                {application.questionnaireAnswers?.length > 0 && (
+                  <div className="manager-application-card__statement">
+                    <h4>Questionnaire answers</h4>
+                    <dl className="manager-application-card__answers">
+                      {application.questionnaireAnswers.map((response) => (
+                        <div key={response.questionId}>
+                          <dt>{response.prompt}</dt>
+                          <dd>{response.answer || "Skipped"}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
 
                 {application.status === "PENDING" && (
                   <div className="manager-application-card__actions">

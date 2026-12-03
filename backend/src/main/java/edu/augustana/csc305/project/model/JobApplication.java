@@ -4,6 +4,9 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.time.Instant;
+import java.util.List;
+
 @Document(collection = "jobApplications")
 public class JobApplication {
     public static final String STATUS_PENDING = "PENDING";
@@ -18,20 +21,21 @@ public class JobApplication {
     private ObjectId jobId;
     private String applicationStatement = "";
     private String status = STATUS_PENDING;
+    private Instant createdAt;
+    private String questionnaireRevision;
+    private List<QuestionAnswer> questionnaireAnswers = List.of();
 
     public JobApplication() {
     }
 
-    public JobApplication(
-            ObjectId userId,
-            ObjectId jobId,
-            String applicationStatement) {
+    public JobApplication(ObjectId userId, ObjectId jobId, String applicationStatement) {
         this.id = new ObjectId();
         this.userId = userId;
         this.jobId = jobId;
         this.applicationStatement = applicationStatement == null
                 ? ""
                 : applicationStatement;
+        this.createdAt = Instant.now();
     }
 
     public ObjectId getId() {
@@ -62,9 +66,7 @@ public class JobApplication {
         return applicationStatement;
     }
 
-    public void setApplicationStatement(String applicationStatement) {
-        this.applicationStatement = applicationStatement;
-    }
+    public void setApplicationStatement(String applicationStatement) {this.applicationStatement = applicationStatement;}
 
     public String getStatus() {
         return status;
@@ -72,5 +74,58 @@ public class JobApplication {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public String getQuestionnaireRevision() {
+        return questionnaireRevision;
+    }
+
+    public void setQuestionnaireRevision(String questionnaireRevision) {
+        this.questionnaireRevision = questionnaireRevision;
+    }
+
+    public List<QuestionAnswer> getQuestionnaireAnswers() {
+        return questionnaireAnswers;
+    }
+
+    public void setQuestionnaireAnswers(List<QuestionAnswer> questionnaireAnswers) {
+        this.questionnaireAnswers = questionnaireAnswers == null ? List.of() : questionnaireAnswers;
+    }
+
+    public static class QuestionAnswer {
+        private Questionnaire.Question question;
+        private String answer;
+
+        public QuestionAnswer() {
+        }
+
+        public QuestionAnswer(Questionnaire.Question question, String answer) {
+            this.question = question;
+            this.answer = answer;
+        }
+
+        public Questionnaire.Question getQuestion() {
+            return question;
+        }
+
+        public void setQuestion(Questionnaire.Question question) {
+            this.question = question;
+        }
+
+        public String getAnswer() {
+            return answer;
+        }
+
+        public void setAnswer(String answer) {
+            this.answer = answer;
+        }
     }
 }

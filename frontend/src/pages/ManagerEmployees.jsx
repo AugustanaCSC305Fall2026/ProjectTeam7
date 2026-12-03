@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
 import "./ManagerEmployees.css";
 
 function ManagerEmployees() {
+  const { showToast } = useToast();
   const [employees, setEmployees] = useState([]);
   const [form, setForm] = useState({ userId: "", hourlyRate: "" });
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [removingId, setRemovingId] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [candidates, setCandidates] = useState([]);
   const [candidatesLoading, setCandidatesLoading] = useState(true);
   const [pendingRemoval, setPendingRemoval] = useState(null);
@@ -64,7 +65,6 @@ function ManagerEmployees() {
   async function handleAdd(event) {
     event.preventDefault();
     setError("");
-    setMessage("");
 
     const hourlyRate = Number(form.hourlyRate);
     if (!Number.isFinite(hourlyRate) || hourlyRate <= 0) {
@@ -79,7 +79,7 @@ function ManagerEmployees() {
         payRateCents: Math.round(hourlyRate * 100),
       });
 
-      setMessage("Employee added successfully.");
+      showToast("Employee added.", "success");
       setForm({ userId: "", hourlyRate: "" });
       await loadEmployees();
       await loadCandidates();
@@ -93,13 +93,15 @@ function ManagerEmployees() {
         USER_IS_NOT_AN_EMPLOYEE: "That account is not an employee account.",
       };
 
-      setError(
-        status === 401
-          ? "Your session has expired. Please log in again."
-          : status === 403
-            ? "Your account is not authorized to add employees."
-            : errors[code] || "Unable to add this employee."
-      );
+      if (status === 401) {
+        setError("Your session has expired. Please log in again.");
+      } else if (status === 403) {
+        setError("Your account is not authorized to add employees.");
+      } else if (errors[code]) {
+        setError(errors[code]);
+      } else {
+        showToast("Unable to add this employee. Please try again.", "error");
+      }
     } finally {
       setAdding(false);
     }
@@ -107,16 +109,22 @@ function ManagerEmployees() {
 
   async function handleRemove(employee) {
     setError("");
-    setMessage("");
     setRemovingId(employee.employmentId);
     
     try {
       await api.delete(`/manager/employees/${employee.employmentId}`);
       setPendingRemoval(null);
-      setMessage(`${employee.name} was removed from your active roster.`);
+      showToast("Employee deactivated.", "success");
       await loadEmployees();
-    } catch {
-      setError("Unable to remove this employee.");
+    } catch (err) {
+      const status = err.response?.status;
+      if (status === 401) {
+        setError("Your session has expired. Please log in again.");
+      } else if (status === 403) {
+        setError("Your account is not authorized to deactivate employees.");
+      } else {
+        showToast("Unable to deactivate this employee. Please try again.", "error");
+      }
     } finally {
       setRemovingId("");
     }
@@ -129,7 +137,6 @@ function ManagerEmployees() {
         Manage employees assigned to your job.
       </p>
 
-      {message && <p className="manager-employees__message" role="status">{message}</p>}
       {error && <p className="manager-employees__error" role="alert">{error}</p>}
 
       <form className="manager-employee-form" onSubmit={handleAdd}>

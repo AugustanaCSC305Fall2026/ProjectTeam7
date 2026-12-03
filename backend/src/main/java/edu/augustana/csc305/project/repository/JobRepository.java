@@ -5,6 +5,7 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import edu.augustana.csc305.project.model.Job;
+import edu.augustana.csc305.project.model.Questionnaire;
 import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.MongoDatabaseFactory;
 import org.springframework.stereotype.Repository;
@@ -75,6 +76,17 @@ public class JobRepository {
         return jobs.updateOne(
                 Filters.eq("_id", jobId),
                 Updates.set("acceptingApplications", acceptingApplications)
+        ).getMatchedCount() == 1;
+    }
+
+    public boolean replaceQuestionnaire(
+            ObjectId jobId, ObjectId managerId, String storedRevision, Questionnaire questionnaire) {
+        return jobs.updateOne(
+                Filters.and(
+                        Filters.eq("_id", jobId),
+                        Filters.eq("managerId", managerId),
+                        Filters.eq("questionnaire.revision", storedRevision)),
+                Updates.set("questionnaire", questionnaire)
         ).getMatchedCount() == 1;
     }
 }

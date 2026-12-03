@@ -6,10 +6,24 @@ function SupervisorDashboard() {
     <section className="supervisor-dashboard">
       <h2>Supervisor Dashboard</h2>
       <p className="supervisor-dashboard__intro">
-        Manage shifts and review employee correction requests.
+        Manage campus jobs, manager accounts, and employee scheduling.
       </p>
 
       <div className="supervisor-dashboard__actions">
+        <Link className="supervisor-dashboard__card" to="/supervisor/jobs">
+          <span className="supervisor-dashboard__card-title">Jobs</span>
+          <span className="supervisor-dashboard__card-description">
+            View current jobs and create new ones.
+          </span>
+        </Link>
+
+        <Link className="supervisor-dashboard__card" to="/supervisor/management">
+          <span className="supervisor-dashboard__card-title">Management</span>
+          <span className="supervisor-dashboard__card-description">
+            Create manager accounts and assign managers to jobs.
+          </span>
+        </Link>
+
         <Link
           className="supervisor-dashboard__card"
           to="/supervisor/assignments"

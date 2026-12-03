@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
 import StudentLayout from "../components/StudentLayout";
+import { useToast } from "../components/ToastContext";
 import "./Availability.css";
 
 const days = [
@@ -20,10 +21,10 @@ const blankWindow = () => ({
 });
 
 function Availability() {
+  const { showToast } = useToast();
   const [windows, setWindows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -46,25 +47,21 @@ function Availability() {
     setWindows((currentWindows) => currentWindows.map((window, windowIndex) =>
       windowIndex === index ? { ...window, [field]: value } : window
     ));
-    setMessage("");
     setError("");
   };
 
   const addWindow = () => {
     setWindows((currentWindows) => [...currentWindows, blankWindow()]);
-    setMessage("");
     setError("");
   };
 
   const removeWindow = (index) => {
     setWindows((currentWindows) => currentWindows.filter((_, windowIndex) => windowIndex !== index));
-    setMessage("");
     setError("");
   };
 
   const saveAvailability = async (event) => {
     event.preventDefault();
-    setMessage("");
     setError("");
 
     const invalidWindow = windows.find((window) => !window.dayOfWeek ||
@@ -79,10 +76,10 @@ function Availability() {
     try {
       const response = await api.post("/availability", { windows });
       setWindows(response.data.windows || windows);
-      setMessage("Your availability was saved successfully.");
+      showToast("Availability saved.", "success");
     } catch (requestError) {
       console.error(requestError);
-      setError(requestError.response?.data?.message || "Unable to save your availability. Please try again.");
+      showToast("Unable to save availability. Please try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -161,8 +158,6 @@ function Availability() {
             )}
 
             {error && <div className="availability-message availability-error">{error}</div>}
-            {message && <div className="availability-message availability-success">{message}</div>}
-
             <div className="availability-actions">
               <button type="button" className="availability-add" onClick={addWindow}>
                 + Add availability

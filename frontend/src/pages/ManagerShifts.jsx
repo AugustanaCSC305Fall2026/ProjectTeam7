@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/backendApi";
+import { useToast } from "../components/ToastContext";
 import "./ManagerShifts.css";
 
 function localDateValue(date) {
@@ -17,6 +18,7 @@ function formatDateTime(value) {
 }
 
 function ManagerShifts() {
+  const { showToast } = useToast();
   const today = new Date();
   const weekEnd = new Date(today);
   weekEnd.setDate(weekEnd.getDate() + 6);
@@ -36,7 +38,6 @@ const [shiftEndTime, setShiftEndTime] = useState("");
 const [selectedEmploymentId, setSelectedEmploymentId] = useState("");
 const [shiftNote, setShiftNote] = useState("");
 const [creatingShift, setCreatingShift] = useState(false);
-const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
   async function loadCreateFormData() {
@@ -70,7 +71,6 @@ const [successMessage, setSuccessMessage] = useState("");
 async function createShift(event) {
   event.preventDefault();
   setError("");
-  setSuccessMessage("");
 
   if (!selectedEmploymentId) {
     setError("Select an employee.");
@@ -102,19 +102,19 @@ async function createShift(event) {
       note: shiftNote.trim() || null,
     });
 
-    setSuccessMessage("Shift created successfully.");
+    showToast("Shift created.", "success");
     setShiftNote("");
   } catch (err) {
     const status = err.response?.status;
-    setError(
-      status === 409
-        ? "This employee already has an overlapping shift."
-        : status === 401
-          ? "Your session has expired. Please log in again."
-          : status === 403
-            ? "Your account is not authorized to create shifts."
-            : "Unable to create the shift. Check the employee, date, and times."
-    );
+    if (status === 409) {
+      setError("This employee already has an overlapping shift.");
+    } else if (status === 401) {
+      setError("Your session has expired. Please log in again.");
+    } else if (status === 403) {
+      setError("Your account is not authorized to create shifts.");
+    } else {
+      showToast("Unable to create the shift. Please try again.", "error");
+    }
   } finally {
     setCreatingShift(false);
   }
@@ -172,94 +172,103 @@ async function createShift(event) {
 
   return (
     <section className="manager-shifts">
-      <h2>Employee Shifts</h2>
-      <p className="manager-shifts__intro">
-        View scheduled shifts for employees on your job.
-      </p>
+      <div className="manager-shifts__heading">
+        <span className="manager-shifts__eyebrow">SHIFT MANAGEMENT</span>
+        <h2>Employee Shifts</h2>
+        <p className="manager-shifts__intro">
+          View scheduled shifts for employees on your job.
+        </p>
+      </div>
 
       <div className="manager-shifts__job">
-  <strong>Assigned job:</strong>{" "}
-  {setupLoading ? "Loading..." : job?.title || "Job unavailable"}
-</div>
+        <span className="manager-shifts__card-label">ASSIGNED JOB</span>
+        <strong>{setupLoading ? "Loading..." : job?.title || "Job unavailable"}</strong>
+      </div>
 
-<form className="manager-shifts__create-form" onSubmit={createShift}>
-  <label>
-    Employee
-    <select
-      value={selectedEmploymentId}
-      onChange={(event) => setSelectedEmploymentId(event.target.value)}
-      disabled={setupLoading || employees.length === 0}
-      required
-    >
-      <option value="">
-        {setupLoading ? "Loading employees..." : "Select an employee"}
-      </option>
-      {employees.map((employee) => (
-        <option key={employee.employmentId} value={employee.employmentId}>
-          {employee.name} ({employee.email})
-        </option>
-      ))}
-    </select>
-  </label>
+      <form className="manager-shifts__create-form" onSubmit={createShift}>
+        <div className="manager-shifts__form-heading">
+          <span className="manager-shifts__card-label">CREATE A SHIFT</span>
+          <h3>Schedule an employee</h3>
+          <p>Assign a date, time, and optional note for the shift.</p>
+        </div>
 
-  <label>
-    Date
-    <input
-      type="date"
-      value={shiftDate}
-      onChange={(event) => setShiftDate(event.target.value)}
-      required
-    />
-  </label>
+        <label>
+          Employee
+          <select
+            value={selectedEmploymentId}
+            onChange={(event) => setSelectedEmploymentId(event.target.value)}
+            disabled={setupLoading || employees.length === 0}
+            required
+          >
+            <option value="">
+              {setupLoading ? "Loading employees..." : "Select an employee"}
+            </option>
+            {employees.map((employee) => (
+              <option key={employee.employmentId} value={employee.employmentId}>
+                {employee.name} ({employee.email})
+              </option>
+            ))}
+          </select>
+        </label>
 
-  <label>
-    Start time
-    <input
-      type="time"
-      value={shiftStartTime}
-      onChange={(event) => setShiftStartTime(event.target.value)}
-      required
-    />
-  </label>
+        <label>
+          Date
+          <input
+            type="date"
+            value={shiftDate}
+            onChange={(event) => setShiftDate(event.target.value)}
+            required
+          />
+        </label>
 
-  <label>
-    End time
-    <input
-      type="time"
-      value={shiftEndTime}
-      onChange={(event) => setShiftEndTime(event.target.value)}
-      required
-    />
-  </label>
+        <label>
+          Start time
+          <input
+            type="time"
+            value={shiftStartTime}
+            onChange={(event) => setShiftStartTime(event.target.value)}
+            required
+          />
+        </label>
 
-  <label className="manager-shifts__note">
-    Note (optional)
-    <textarea
-      value={shiftNote}
-      onChange={(event) => setShiftNote(event.target.value)}
-      rows="3"
-    />
-  </label>
+        <label>
+          End time
+          <input
+            type="time"
+            value={shiftEndTime}
+            onChange={(event) => setShiftEndTime(event.target.value)}
+            required
+          />
+        </label>
 
-  {employees.length === 0 && !setupLoading && (
-    <p>No active employees are available for this job.</p>
-  )}
+        <label className="manager-shifts__note">
+          Note <span>(optional)</span>
+          <textarea
+            value={shiftNote}
+            onChange={(event) => setShiftNote(event.target.value)}
+            rows="3"
+            placeholder="Add context for the employee, if needed."
+          />
+        </label>
 
-  <button
-    type="submit"
-    disabled={setupLoading || creatingShift || employees.length === 0}
-  >
-    {creatingShift ? "Creating..." : "Create Shift"}
-  </button>
-</form>
+        {employees.length === 0 && !setupLoading && (
+          <p>No active employees are available for this job.</p>
+        )}
 
-{successMessage && (
-  <p className="manager-shifts__success" role="status">
-    {successMessage}
-  </p>
-)}
+        <button
+          type="submit"
+          disabled={setupLoading || creatingShift || employees.length === 0}
+        >
+          {creatingShift ? "Creating..." : "Create Shift"}
+        </button>
+      </form>
 
       <form className="manager-shifts__filters" onSubmit={loadShifts}>
+        <div className="manager-shifts__form-heading">
+          <span className="manager-shifts__card-label">SHIFT HISTORY</span>
+          <h3>Review scheduled shifts</h3>
+          <p>Choose a date range to view shifts assigned to your employees.</p>
+        </div>
         <label>
           From
           <input
@@ -287,6 +296,16 @@ async function createShift(event) {
 
       {error && <p className="manager-shifts__error" role="alert">{error}</p>}
 
+      {hasLoaded && !loading && !error && (
+        <div className="manager-shifts__results-heading">
+          <div>
+            <span className="manager-shifts__card-label">SCHEDULED SHIFTS</span>
+            <h3>Shift results</h3>
+          </div>
+          <span>{shifts.length} {shifts.length === 1 ? "shift" : "shifts"}</span>
+        </div>
+      )}
+
       {hasLoaded && !loading && !error && shifts.length === 0 && (
         <p className="manager-shifts__empty">No shifts in this date range.</p>
       )}
@@ -300,19 +319,17 @@ async function createShift(event) {
           <article className="manager-shift-card" key={shift.id}>
             <div>
               <h3>{employee?.name || "Employee details unavailable"}</h3>
-              <p>{shift.jobTitle}</p>
+              <p className="manager-shift-card__job">{shift.jobTitle}</p>
             </div>
 
-            <p>
-              <strong>Start:</strong> {formatDateTime(shift.startAt)}
-            </p>
-            <p>
-              <strong>End:</strong> {formatDateTime(shift.endAt)}
-            </p>
-            <p>
-              <strong>Status:</strong> {shift.status}
-            </p>
-            {shift.note && <p><strong>Note:</strong> {shift.note}</p>}
+            <div className="manager-shift-card__details">
+              <p><span>Starts</span>{formatDateTime(shift.startAt)}</p>
+              <p><span>Ends</span>{formatDateTime(shift.endAt)}</p>
+            </div>
+            <span className={`manager-shift-card__status manager-shift-card__status--${shift.status.toLowerCase()}`}>
+              {shift.status}
+            </span>
+            {shift.note && <p className="manager-shift-card__note"><strong>Note:</strong> {shift.note}</p>}
           </article>
         );
       })}
