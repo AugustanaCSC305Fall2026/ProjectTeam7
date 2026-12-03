@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import edu.augustana.csc305.project.dto.NotificationPreferenceRequest;
 
 import java.util.List;
 import java.util.Locale;
@@ -88,6 +89,13 @@ public class AuthController {
         // JWT logout is client-side token disposal for the MVP.
     }
 
+    @PutMapping("/notifications")
+    public ResponseEntity<?> updateNotifications(
+            @RequestBody NotificationPreferenceRequest request) {
+
+        return ResponseEntity.ok().build();
+    }
+
     private UserDto toUserDto(User user) {
         String firstName = user.getFirstName();
         String lastName = user.getLastName();
@@ -97,7 +105,7 @@ public class AuthController {
             firstName = nameParts.length > 0 ? nameParts[0] : "";
             lastName = nameParts.length > 1 ? nameParts[1] : "";
         }
-        return new UserDto(user.getId().toHexString(), firstName, lastName, user.getRoles());
+        return new UserDto(user.getId().toHexString(), firstName, lastName, user.getRoles(), user.isShiftEmailNotifications()) ;
     }
 
     private String clean(String value) {

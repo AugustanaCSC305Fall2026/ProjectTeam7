@@ -34,9 +34,7 @@ public class Shift {
             ShiftStatus status,
             String note) {
 
-        this(id, employmentId, jobId, startAt, endAt,
-                status, note, null, null);
-    }
+        this(id, employmentId, jobId, startAt, endAt, status, note, null, null);}
 
     public Shift(
             ObjectId id,

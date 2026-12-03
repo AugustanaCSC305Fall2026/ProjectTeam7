@@ -19,6 +19,7 @@ import java.util.List;
 
     MongoCollection<User> users;
 
+
     public UserRepository(MongoDatabaseFactory mdbFactory) {
         MongoDatabase mongoDb = mdbFactory.getMongoDatabase();
         users = mongoDb.getCollection("users", User.class);
@@ -54,6 +55,8 @@ import java.util.List;
     public Optional<User> findById(ObjectId userId) {
         User user = users.find(Filters.eq("_id", userId)).first();
         return Optional.ofNullable(user);
+    }
+    public void updateUser(User user) {users.replaceOne(Filters.eq("_id", user.getId()), user);
     }
 
 }

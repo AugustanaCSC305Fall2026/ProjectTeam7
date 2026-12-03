@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import backendApi from "../api/backendApi";
 import StudentLayout from "../components/StudentLayout";
+import { useToast } from "../components/ToastContext";
 import "./Hours.css";
 
 function Hours() {
+    const { showToast } = useToast();
     const [entries, setEntries] = useState([]);
     const [totalMinutes, setTotalMinutes] = useState(0);
     const [totalGrossPayCents, setTotalGrossPayCents] = useState(0);
@@ -15,6 +17,9 @@ function Hours() {
     const [proposedClockOut, setProposedClockOut] = useState("");
     const [correctionReason, setCorrectionReason] = useState("");
     const [correctionMessage, setCorrectionMessage] = useState("");
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+
+    const [shiftEmailNotifications,setShiftEmailNotifications]  = useState(user?.shiftEmailNotifications ?? true);
 
     const loadHours = async (jobId = "") => {
         try {
@@ -99,12 +104,9 @@ function Hours() {
                 reason: correctionReason.trim()
             });
 
-            setCorrectionMessage("Correction request submitted successfully.");
-
-            setTimeout(() => {
-                setCorrectionEntry(null);
-                setCorrectionMessage("");
-            }, 1200);
+            setCorrectionEntry(null);
+            setCorrectionMessage("");
+            showToast("Time correction submitted.", "success");
         } catch (err) {
             console.error(err);
 
@@ -119,7 +121,7 @@ function Hours() {
                     "You cannot correct an entry while it is still open."
                 );
             } else {
-                setCorrectionMessage("Unable to submit correction request.");
+                showToast("Unable to submit correction request. Try again.", "error");
             }
         }
     };
@@ -153,12 +155,48 @@ function Hours() {
             minute: "2-digit"
         });
     };
+const handleNotificationToggle = async (event) => {
 
+    const enabled = event.target.checked;
+
+    setShiftEmailNotifications(enabled);
+
+    const updatedUser = {
+        ...user,
+        shiftEmailNotifications: enabled
+    };
+
+    localStorage.setItem(
+        "user",
+        JSON.stringify(updatedUser)
+    );
+
+    try {
+        await backendApi.put(
+            "/users/notifications",
+            {
+                shiftEmailNotifications: enabled
+            }
+        );
+    } catch (err) {
+        console.error(err);
+    }
+};
     return (
         <StudentLayout
             title="Hours"
             subtitle="Review your work hours and time entries."
         >
+        <section className="hours-notifications-card">
+            <label>
+                <input
+                    type="checkbox"
+                    checked={shiftEmailNotifications}
+                    onChange={handleNotificationToggle}
+                />
+                Email me when assigned a shift
+            </label>
+        </section>
             <div className="hours-top-row">
                 <section className="hours-summary-card">
                     <span className="hours-label">TOTAL HOURS</span>

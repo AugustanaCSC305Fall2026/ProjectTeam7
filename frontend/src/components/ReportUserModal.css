@@ -1,0 +1,198 @@
+.report-user-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(25, 35, 31, 0.42);
+}
+
+.report-user-modal {
+  width: min(100%, 540px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid #d8dedb;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(25, 35, 31, 0.2);
+  color: #26322f;
+}
+
+.report-user-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.report-user-modal__eyebrow {
+  color: #17805c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.report-user-modal__header h2 {
+  margin: 5px 0 0;
+  color: #26322f;
+  font-size: 22px;
+}
+
+.report-user-modal__close {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #7b8581;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.report-user-modal__close:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.report-user-modal__intro {
+  margin: 10px 0 20px;
+  color: #7b8581;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.report-user-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.report-user-modal__field label {
+  color: #56615d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.report-user-modal__field input,
+.report-user-modal__field select,
+.report-user-modal__field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 11px;
+  border: 1px solid #cbd5d0;
+  border-radius: 7px;
+  background: #fff;
+  color: #26322f;
+  font: inherit;
+  font-size: 13px;
+  color-scheme: light;
+}
+
+.report-user-modal__field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.report-user-modal__field input:focus,
+.report-user-modal__field select:focus,
+.report-user-modal__field textarea:focus {
+  outline: 2px solid #b9dfce;
+  border-color: #17805c;
+}
+
+.report-user-modal__field input[readonly] {
+  background: #f6faf7;
+}
+
+.report-user-modal__field small {
+  align-self: flex-end;
+  color: #7b8581;
+  font-size: 11px;
+}
+
+.report-user-modal__context {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 12px;
+  border: 1px solid #d8e8df;
+  border-radius: 7px;
+  background: #f4faf6;
+  font-size: 13px;
+}
+
+.report-user-modal__context span,
+.report-user-modal__state {
+  color: #6d7973;
+  font-size: 12px;
+}
+
+.report-user-modal__error {
+  margin: 4px 0 12px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: #fff5f5;
+  color: #9b3e3e;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.report-user-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.report-user-modal__actions button,
+.report-user-modal__success button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #cbd5d0;
+  border-radius: 7px;
+  background: #fff;
+  color: #52605a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-user-modal__actions .report-user-modal__submit,
+.report-user-modal__success button {
+  border-color: #17805c;
+  background: #17805c;
+  color: #fff;
+}
+
+.report-user-modal__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.report-user-modal__success {
+  padding: 14px 0 2px;
+  color: #187957;
+  font-size: 14px;
+}
+
+.report-user-modal__success button {
+  margin-top: 6px;
+}
+
+@media (max-width: 520px) {
+  .report-user-modal {
+    padding: 19px;
+  }
+
+  .report-user-modal__actions {
+    flex-direction: column-reverse;
+  }
+
+  .report-user-modal__actions button {
+    width: 100%;
+  }
+}
