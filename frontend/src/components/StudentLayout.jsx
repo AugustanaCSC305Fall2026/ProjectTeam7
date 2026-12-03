@@ -9,6 +9,7 @@ const studentNavItems = [
   { to: "/calendar", label: "Calendar" },
   { to: "/availability", label: "Availability" },
   { to: "/shifts", label: "Shift Management" },
+  { to: "/shift-history", label: "Shift History" },
   { to: "/jobs", label: "Jobs" },
 ];
 

@@ -158,4 +158,27 @@ public class ShiftRepository {
 
         return results;
     }
+
+    public List<Shift> findCompletedByEmploymentIds(
+            List<ObjectId> employmentIds,
+            Instant completedBefore) {
+
+        if (employmentIds.isEmpty()) {
+            return List.of();
+        }
+
+        Bson filter = Filters.and(
+                Filters.in("employmentId", employmentIds),
+                Filters.eq("status", ShiftStatus.SCHEDULED),
+                Filters.lte("endAt", Date.from(completedBefore))
+        );
+
+        List<Shift> results = new ArrayList<>();
+
+        for (Shift shift : shifts.find(filter).sort(Sorts.descending("endAt"))) {
+            results.add(shift);
+        }
+
+        return results;
+    }
 }
