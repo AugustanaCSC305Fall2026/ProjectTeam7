@@ -108,28 +108,6 @@ function SupervisorJobs() {
         <Link to="/supervisor/assignments">Job Assignments</Link>
       </div>
 
-      <h3>Current Jobs</h3>
-      {jobsError && <p className="job-error" role="alert">{jobsError}</p>}
-      {managersError && managersError !== jobsError && (
-        <p className="job-error" role="alert">{managersError}</p>
-      )}
-      {jobsLoading && <p role="status">Loading jobs…</p>}
-      {!jobsLoading && !jobsError && jobs.length === 0 && (
-        <p>No jobs have been created yet.</p>
-      )}
-      {jobs.length > 0 && (
-        <div className="current-jobs">
-          {jobs.map((job) => (
-            <article className="job-card" key={job.id}>
-              <h4>{job.title}</h4>
-              <p>{job.department}</p>
-              <p>{job.description}</p>
-              <p><strong>Manager: </strong>{managerLabel(job.managerId)}</p>
-            </article>
-          ))}
-        </div>
-      )}
-
       <h3>Create New Job</h3>
       {error && <p className="job-error" role="alert">{error}</p>}
       <form className="job-form" onSubmit={handleSubmit}>
@@ -175,7 +153,31 @@ function SupervisorJobs() {
           {saving ? "Creating..." : "Create job"}
         </button>
       </form>
-    </section>
+
+      <h3>Current Jobs</h3>
+      {jobsError && <p className="job-error" role="alert">{jobsError}</p>}
+      {managersError && managersError !== jobsError && (
+        <p className="job-error" role="alert">{managersError}</p>
+      )}
+      {jobsLoading && <p role="status">Loading jobs…</p>}
+      {!jobsLoading && !jobsError && jobs.length === 0 && (
+        <p>No jobs have been created yet.</p>
+      )}
+
+      {jobs.length > 0 && (
+        <div className="current-jobs">
+          {jobs.map((job) => (
+            <article className="job-card" key={job.id}>
+              <h4>{job.title}</h4>
+              <p>{job.department}</p>
+              <p>{job.description}</p>
+              <p><strong>Manager: </strong>{managerLabel(job.managerId)}</p>
+            </article>
+          ))}
+        </div>
+      )}
+
+      </section>
   );
 }
 
