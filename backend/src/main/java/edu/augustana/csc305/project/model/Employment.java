@@ -20,8 +20,7 @@ public class Employment {
     public Employment() {
     }
 
-    public Employment(ObjectId id, ObjectId userId, ObjectId jobId,
-                      int payRateCents, Date startDate, boolean active) {
+    public Employment(ObjectId id, ObjectId userId, ObjectId jobId, int payRateCents, Date startDate, boolean active) {
         this.id = id;
         this.userId = userId;
         this.jobId = jobId;

@@ -29,9 +29,7 @@ public class ShiftOffer{
     public ObjectId getOfferedByEmploymentId(){
         return offeredByEmploymentId;
     }
-    public void setOfferedByEmploymentId(ObjectId offeredByEmploymentId){
-        this.offeredByEmploymentId = offeredByEmploymentId;
-    }
+    public void setOfferedByEmploymentId(ObjectId offeredByEmploymentId){this.offeredByEmploymentId = offeredByEmploymentId;}
     public Instant getOfferedAt(){
         return offeredAt;
     }
@@ -47,9 +45,7 @@ public class ShiftOffer{
     public ObjectId getClaimedByEmploymentId(){
         return claimedByEmploymentId;
     }
-    public void setClaimedByEmploymentId(ObjectId claimedByEmploymentId){
-        this.claimedByEmploymentId = claimedByEmploymentId;
-    }
+    public void setClaimedByEmploymentId(ObjectId claimedByEmploymentId){this.claimedByEmploymentId = claimedByEmploymentId;}
     public Instant getClaimedAt(){
         return claimedAt;
     }

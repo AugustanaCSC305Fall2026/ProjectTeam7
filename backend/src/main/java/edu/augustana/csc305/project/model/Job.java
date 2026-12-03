@@ -64,7 +64,5 @@ public class Job {
         return acceptingApplications;
     }
     
-    public void setAcceptingApplications(boolean acceptingApplications) {
-        this.acceptingApplications = acceptingApplications;
-    }
+    public void setAcceptingApplications(boolean acceptingApplications) {this.acceptingApplications = acceptingApplications;}
 }

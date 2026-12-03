@@ -22,10 +22,7 @@ public class JobApplication {
     public JobApplication() {
     }
 
-    public JobApplication(
-            ObjectId userId,
-            ObjectId jobId,
-            String applicationStatement) {
+    public JobApplication(ObjectId userId, ObjectId jobId, String applicationStatement) {
         this.id = new ObjectId();
         this.userId = userId;
         this.jobId = jobId;
@@ -62,9 +59,7 @@ public class JobApplication {
         return applicationStatement;
     }
 
-    public void setApplicationStatement(String applicationStatement) {
-        this.applicationStatement = applicationStatement;
-    }
+    public void setApplicationStatement(String applicationStatement) {this.applicationStatement = applicationStatement;}
 
     public String getStatus() {
         return status;
