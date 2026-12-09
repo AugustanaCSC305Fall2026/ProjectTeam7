@@ -264,7 +264,10 @@ public class ManagerService {
             }
         }
 
-        sendApplicationDecisionEmail(applicant, job, targetStatus);
+        if (JobApplication.STATUS_APPROVED.equals(targetStatus)
+                || JobApplication.STATUS_REJECTED.equals(targetStatus)) {
+            sendApplicationDecisionEmail(applicant, job, targetStatus);
+        }
         return toManagerJobApplicationDto(application);
     }
 
@@ -281,12 +284,16 @@ public class ManagerService {
         }
 
         boolean approved = JobApplication.STATUS_APPROVED.equals(status);
-        String subject = approved ? "Job application approved" : "Job application update";
+        String subject = approved
+                ? "Your cLockedIn application was approved"
+                : "Update on your cLockedIn application";
         String body = approved
                 ? "Hello " + applicant.getName() + ",\n\nYour application for " + job.getTitle()
-                        + " has been approved. You have been added to the employee roster."
-                : "Hello " + applicant.getName() + ",\n\nYour application for " + job.getTitle()
-                        + " was not approved.";
+                        + " has been approved.\n\nPlease sign in to cLockedIn for more information."
+                        + "\n\nThank you,\ncLockedIn"
+                : "Hello " + applicant.getName() + ",\n\nThere is an update on your application for "
+                        + job.getTitle() + ". It was not approved.\n\nPlease sign in to cLockedIn"
+                        + " for more information.\n\nThank you,\ncLockedIn";
         try {
             notificationService.sendEmail(applicant.getEmail(), subject, body);
         } catch (RuntimeException exception) {

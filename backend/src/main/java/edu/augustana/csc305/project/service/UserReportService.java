@@ -14,6 +14,8 @@ import edu.augustana.csc305.project.repository.JobRepository;
 import edu.augustana.csc305.project.repository.UserReportRepository;
 import edu.augustana.csc305.project.repository.UserRepository;
 import org.bson.types.ObjectId;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,6 +28,7 @@ import java.util.Map;
 
 @Service
 public class UserReportService {
+    private static final Logger logger = LoggerFactory.getLogger(UserReportService.class);
     private static final int REASON_MAX_LENGTH = 120;
     private static final int DETAILS_MAX_LENGTH = 5000;
     private static final int RESOLUTION_NOTE_MAX_LENGTH = 2000;
@@ -34,16 +37,19 @@ public class UserReportService {
     private final EmploymentRepository employmentRepository;
     private final JobRepository jobRepository;
     private final UserReportRepository userReportRepository;
+    private final NotificationService notificationService;
 
     public UserReportService(
             UserRepository userRepository,
             EmploymentRepository employmentRepository,
             JobRepository jobRepository,
-            UserReportRepository userReportRepository) {
+            UserReportRepository userReportRepository,
+            NotificationService notificationService) {
         this.userRepository = userRepository;
         this.employmentRepository = employmentRepository;
         this.jobRepository = jobRepository;
         this.userReportRepository = userReportRepository;
+        this.notificationService = notificationService;
     }
 
     public List<ReportJobContextDto> getSharedContexts(ObjectId reporterId, String reportedUserId) {
@@ -133,8 +139,33 @@ public class UserReportService {
         report.setStatus(UserReportStatus.TO_BE_ADDRESSED);
         report.setCreatedAt(Instant.now());
         userReportRepository.store(report);
+        sendManagerReportAlert(manager, job);
 
         return toManagerDto(report);
+    }
+
+    private void sendManagerReportAlert(User manager, Job job) {
+        String managerEmail = manager.getEmail();
+        if (managerEmail == null || managerEmail.isBlank()) {
+            logger.warn("Report alert email was not sent because the responsible manager has no email address.");
+            return;
+        }
+
+        String jobTitle = job.getTitle() == null || job.getTitle().isBlank()
+                ? "a job"
+                : job.getTitle();
+        String managerName = displayName(manager);
+        String subject = "New employee report submitted - cLockedIn";
+        String body = "Hello " + managerName + ",\n\n"
+                + "A new employee report has been submitted for " + jobTitle + ".\n\n"
+                + "Please sign in to cLockedIn and open the Reports section to review it.\n\n"
+                + "Thank you,\ncLockedIn";
+        try {
+            notificationService.sendEmail(managerEmail, subject, body);
+        } catch (RuntimeException exception) {
+            // The report has already been durably stored; mail is an alert only.
+            logger.warn("Report was saved, but the responsible manager alert email could not be sent.");
+        }
     }
 
     public List<ManagerUserReportDto> getManagerReports(ObjectId managerId) {
