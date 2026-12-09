@@ -201,7 +201,7 @@ class QuestionnaireServiceTests {
 
         assertEquals("Older statement", studentService.getApplicationsForUser(studentId).get(0).applicationStatement());
         var waitlisted = managerService.reviewJobApplication(managerId, legacy.getId().toHexString(),
-                JobApplication.STATUS_WAITLISTED);
+                JobApplication.STATUS_WAITLISTED, null);
         assertEquals(JobApplication.STATUS_WAITLISTED, waitlisted.status());
         assertTrue(waitlisted.questionnaireAnswers().isEmpty());
         when(applications.updateStatusIfCurrentStatusIn(legacy.getId(), job.getId(),
