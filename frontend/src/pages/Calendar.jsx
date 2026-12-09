@@ -10,6 +10,8 @@ function Calendar() {
     const [error, setError] = useState("");
     const [currentMonth, setCurrentMonth] = useState(new Date());
     const [userEvents, setUserEvents] = useState([]);
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    const [shareCalendar, setShareCalendar] =  useState(user?.sharePersonalCalendarWithManagers ?? true);
     const [eventLoadError, setEventLoadError] = useState("");
     const [showEventModal, setShowEventModal] = useState(false);
     const [editingEventId, setEditingEventId] = useState(null);
@@ -196,12 +198,34 @@ const deleteEvent = async (id) => {
     const nextMonth = () => {
         setCurrentMonth(new Date(year, month + 1, 1));
     };
+const handleCalendarPrivacyToggle = async (event) => {
 
+    const enabled = event.target.checked;
+    setShareCalendar(enabled);
+
+    const updatedUser = {...user,sharePersonalCalendarWithManagers: enabled};
+
+    localStorage.setItem("user",JSON.stringify(updatedUser) );
+
+    try {await backendApi.put("/auth/calendar-visibility",
+            {sharePersonalCalendarWithManagers: enabled}  );
+    } catch (err) {console.error(err);}
+};
     return (
         <StudentLayout
             title="Calendar"
             subtitle="View your upcoming work schedule."
         >
+        <section className="calendar-privacy-card">
+            <label>
+                <input
+                    type="checkbox"
+                    checked={shareCalendar}
+                    onChange={handleCalendarPrivacyToggle}
+                />
+                Allow managers to view my personal calendar events
+            </label>
+        </section>
             {error && (
                 <p className="calendar-error">
                     {error}
