@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import StudentLayout from "./StudentLayout";
+import "../pages/ManagerShared.css";
 
 const managerNavItems = [
   { to: "/manager", label: "Dashboard", end: true },
