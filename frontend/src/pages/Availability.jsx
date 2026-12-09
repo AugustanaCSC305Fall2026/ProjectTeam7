@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import api from "../api/backendApi";
 import StudentLayout from "../components/StudentLayout";
 import { useToast } from "../components/ToastContext";
 import "./Availability.css";
+
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
 const today = () => {
   const now = new Date();
@@ -23,6 +25,9 @@ function Availability() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [hasLegacyAvailability, setHasLegacyAvailability] = useState(false);
+  // The native date control must keep its identity while the user edits its segments.
+  const nextWindowId = useRef(0);
+  const withWindowId = useCallback((window) => ({ ...window, rowId: nextWindowId.current++ }), []);
 
   useEffect(() => {
     const loadAvailability = async () => {
@@ -30,7 +35,7 @@ function Availability() {
         const response = await api.get("/availability/me");
         const savedWindows = response.data.windows || [];
         setHasLegacyAvailability(savedWindows.some((window) => !window.date));
-        setWindows(savedWindows.filter((window) => window.date));
+        setWindows(savedWindows.filter((window) => window.date).map(withWindowId));
       } catch (requestError) {
         console.error(requestError);
         setError("Unable to load your availability. Please try again.");
@@ -40,22 +45,23 @@ function Availability() {
     };
 
     loadAvailability();
-  }, []);
+  }, [withWindowId]);
 
-  const updateWindow = (index, field, value) => {
-    setWindows((currentWindows) => currentWindows.map((window, windowIndex) =>
-      windowIndex === index ? { ...window, [field]: value } : window
+  const updateWindow = (rowId, field, value) => {
+    setWindows((currentWindows) => currentWindows.map((window) =>
+      window.rowId === rowId ? { ...window, [field]: value } : window
     ));
     setError("");
   };
 
   const addWindow = () => {
-    setWindows((currentWindows) => [...currentWindows, blankWindow()]);
+    const window = withWindowId(blankWindow());
+    setWindows((currentWindows) => [...currentWindows, window]);
     setError("");
   };
 
-  const removeWindow = (index) => {
-    setWindows((currentWindows) => currentWindows.filter((_, windowIndex) => windowIndex !== index));
+  const removeWindow = (rowId) => {
+    setWindows((currentWindows) => currentWindows.filter((window) => window.rowId !== rowId));
     setError("");
   };
 
@@ -63,18 +69,19 @@ function Availability() {
     event.preventDefault();
     setError("");
 
-    const invalidWindow = windows.find((window) => !window.date ||
+    const invalidWindow = windows.find((window) => !isoDate.test(window.date) ||
       !window.startTime || !window.endTime || window.endTime <= window.startTime);
 
     if (invalidWindow) {
-      setError("Each availability window needs a date and an end time after its start time.");
+      setError("Each availability window needs a valid date and an end time after its start time.");
       return;
     }
 
     setSaving(true);
     try {
-      const response = await api.post("/availability", { windows });
-      setWindows(response.data.windows || windows);
+      const payload = windows.map(({ date, startTime, endTime }) => ({ date, startTime, endTime }));
+      const response = await api.post("/availability", { windows: payload });
+      if (response.data.windows) setWindows(response.data.windows.map(withWindowId));
       setHasLegacyAvailability(false);
       showToast("Availability saved.", "success");
     } catch (requestError) {
@@ -117,14 +124,14 @@ function Availability() {
               </div>
             ) : (
               <div className="availability-window-list">
-                {windows.map((window, index) => (
-                  <div className="availability-window" key={`${window.date}-${index}`}>
+                {windows.map((window) => (
+                  <div className="availability-window" key={window.rowId}>
                     <label>
                       Date
                       <input
                         type="date"
                         value={window.date}
-                        onChange={(event) => updateWindow(index, "date", event.target.value)}
+                        onChange={(event) => updateWindow(window.rowId, "date", event.target.value)}
                       />
                     </label>
 
@@ -133,7 +140,7 @@ function Availability() {
                       <input
                         type="time"
                         value={window.startTime}
-                        onChange={(event) => updateWindow(index, "startTime", event.target.value)}
+                        onChange={(event) => updateWindow(window.rowId, "startTime", event.target.value)}
                       />
                     </label>
 
@@ -142,14 +149,14 @@ function Availability() {
                       <input
                         type="time"
                         value={window.endTime}
-                        onChange={(event) => updateWindow(index, "endTime", event.target.value)}
+                        onChange={(event) => updateWindow(window.rowId, "endTime", event.target.value)}
                       />
                     </label>
 
                     <button
                       type="button"
                       className="availability-remove"
-                      onClick={() => removeWindow(index)}
+                      onClick={() => removeWindow(window.rowId)}
                       aria-label={`Remove availability for ${window.date || "selected date"}`}
                     >
                       Remove
@@ -159,7 +166,7 @@ function Availability() {
               </div>
             )}
 
-            {error && <div className="availability-message availability-error">{error}</div>}
+            {error && <div className="availability-message availability-error" role="alert">{error}</div>}
             <div className="availability-actions">
               <button type="button" className="availability-add" onClick={addWindow}>
                 + Add availability

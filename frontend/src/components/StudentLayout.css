@@ -181,7 +181,7 @@
 }
 
 @media (max-width: 640px) {
-  .student-layout:has(> .student-main > .student-content > :is(.supervisor-dashboard, .supervisor-jobs, .supervisor-messages)) {
+  .student-layout:has(> .student-main > .student-content > :is(.supervisor-dashboard, .supervisor-jobs, .supervisor-messages, .manager-applications, .availability-form-card)) {
     display: block;
 
     > .student-sidebar {
