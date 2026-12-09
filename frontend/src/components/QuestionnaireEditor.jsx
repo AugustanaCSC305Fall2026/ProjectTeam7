@@ -102,7 +102,7 @@ function QuestionnaireEditor() {
       {loading && <p role="status">Loading questionnaire…</p>}
       {error && <p className="manager-applications__error" role="alert">{error}</p>}
       {needsReload && !loading && (
-        <button className="manager-applications__retry" type="button" onClick={() => loadQuestionnaire()}>
+        <button type="button" onClick={() => loadQuestionnaire()}>
           Reload questionnaire
         </button>
       )}
@@ -112,7 +112,7 @@ function QuestionnaireEditor() {
             <legend>Questions</legend>
             {questions.length === 0 && <p>No questions added.</p>}
             {questions.map((question, index) => (
-              <div className="manager-application-card__statement" key={question.key}>
+              <div className="questionnaire-editor__question" key={question.key}>
                 <label className="questionnaire-editor__prompt">
                   Question {index + 1}
                   <textarea
@@ -123,44 +123,46 @@ function QuestionnaireEditor() {
                     onChange={(event) => updateQuestion(question.key, { prompt: event.target.value })}
                   />
                 </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={question.required}
-                    onChange={(event) => updateQuestion(question.key, { required: event.target.checked })}
-                  />
-                  Required answer
-                </label>
-                <div className="manager-application-card__actions">
-                  <button type="button" disabled={index === 0} onClick={() => moveQuestion(index, -1)}>
-                    Move up
-                  </button>
-                  <button
-                    type="button"
-                    disabled={index === questions.length - 1}
-                    onClick={() => moveQuestion(index, 1)}
-                  >
-                    Move down
-                  </button>
-                  <button
-                    className="manager-application-card__reject"
-                    type="button"
-                    onClick={() => {
-                      setQuestions((current) => current.filter((item) => item.key !== question.key));
-                    }}
-                  >
-                    Remove question
-                  </button>
+                <div className="questionnaire-editor__controls">
+                  <label className="questionnaire-editor__required">
+                    <input
+                      type="checkbox"
+                      checked={question.required}
+                      onChange={(event) => updateQuestion(question.key, { required: event.target.checked })}
+                    />
+                    Required answer
+                  </label>
+                  <div className="questionnaire-editor__actions">
+                    <button type="button" disabled={index === 0} onClick={() => moveQuestion(index, -1)}>
+                      Move up
+                    </button>
+                    <button
+                      type="button"
+                      disabled={index === questions.length - 1}
+                      onClick={() => moveQuestion(index, 1)}
+                    >
+                      Move down
+                    </button>
+                    <button
+                      className="questionnaire-editor__remove"
+                      type="button"
+                      onClick={() => {
+                        setQuestions((current) => current.filter((item) => item.key !== question.key));
+                      }}
+                    >
+                      Remove question
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
-            <div className="manager-application-card__actions">
+            <div className="questionnaire-editor__footer">
               <button type="button" onClick={addQuestion} disabled={questions.length >= MAX_QUESTIONS}>
                 Add question
               </button>
               {questions.length > 0 && (
                 <button
-                  className="manager-application-card__reject"
+                  className="questionnaire-editor__remove"
                   type="button"
                   onClick={() => {
                     setQuestions([]);
@@ -169,7 +171,9 @@ function QuestionnaireEditor() {
                   Remove all questions
                 </button>
               )}
-              <button type="submit">{saving ? "Saving…" : "Save questionnaire"}</button>
+              <button className="questionnaire-editor__save" type="submit">
+                {saving ? "Saving…" : "Save questionnaire"}
+              </button>
             </div>
             {questions.length === MAX_QUESTIONS && <p>Maximum of {MAX_QUESTIONS} questions reached.</p>}
           </fieldset>

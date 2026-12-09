@@ -136,7 +136,8 @@ function ManagerApplications() {
           No applications have been submitted for your job.
         </p>
       ) : (
-        <div className="manager-applications__list">
+        <section className="manager-applications__list" aria-labelledby="applicants-heading">
+          <h3 id="applicants-heading">Applicants</h3>
           {applications.map((application) => {
             const isBusy = updatingId !== "";
 
@@ -147,7 +148,7 @@ function ManagerApplications() {
               >
                 <div className="manager-application-card__header">
                   <div>
-                    <h3>{application.applicantName}</h3>
+                    <h4>{application.applicantName}</h4>
                     <a href={`mailto:${application.applicantEmail}`}>
                       {application.applicantEmail}
                     </a>
@@ -160,7 +161,7 @@ function ManagerApplications() {
                 </div>
 
                 <div className="manager-application-card__statement">
-                  <h4>Application statement</h4>
+                  <h5>Application statement</h5>
                   <p>
                     {application.applicationStatement || "No statement provided."}
                   </p>
@@ -168,7 +169,7 @@ function ManagerApplications() {
 
                 {application.questionnaireAnswers?.length > 0 && (
                   <div className="manager-application-card__statement">
-                    <h4>Questionnaire answers</h4>
+                    <h5>Questionnaire answers</h5>
                     <dl className="manager-application-card__answers">
                       {application.questionnaireAnswers.map((response) => (
                         <div key={response.questionId}>
@@ -230,7 +231,7 @@ function ManagerApplications() {
               </article>
             );
           })}
-        </div>
+        </section>
       )}
 
       {approvalTarget && (
