@@ -20,6 +20,7 @@ function StudentLayout({
   sectionLabel = "MAIN",
   userLabel,
   navItems = studentNavItems,
+  navLabel,
   showProfileLink = true,
 }) {
   const navigate = useNavigate();
@@ -55,7 +56,7 @@ function StudentLayout({
 
         <p className="sidebar-label">{sectionLabel}</p>
 
-        <nav className="student-nav">
+        <nav className="student-nav" aria-label={navLabel}>
           {navItems.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end}>
           {item.label}

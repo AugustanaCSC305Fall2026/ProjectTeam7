@@ -5,3 +5,130 @@
   .messages-page { height: calc(100vh - 150px); }
   .messages-page .messaging-page__heading h2 { font-size: 24px; }
 }
+
+.supervisor-messages {
+  height: max(580px, calc(100dvh - 174px));
+}
+
+.supervisor-messages .messaging-page__heading > div > p:not(.messaging-page__connection) {
+  color: #56615d;
+  font-size: 14px;
+}
+
+.supervisor-messages .messaging-page__heading .messaging-page__connection {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.supervisor-messages .messaging-ui__layout {
+  grid-template-columns: minmax(235px, 32%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.supervisor-messages .messaging-ui__eyebrow {
+  display: none;
+}
+
+.supervisor-messages .messaging-ui__new-button {
+  min-height: 36px;
+}
+
+.supervisor-messages .messaging-ui__new-panel {
+  padding: 14px 16px 16px;
+}
+
+.supervisor-messages .messaging-ui__search input,
+.supervisor-messages .messaging-ui__picker-input input {
+  font-size: 16px;
+}
+
+.supervisor-messages .messaging-ui__conversation-copy {
+  flex: 1;
+}
+
+.supervisor-messages .messaging-ui__conversation-bottomline > .messaging-ui__conversation-preview {
+  flex: 1;
+  color: #56615d;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.supervisor-messages .messaging-ui__thread-title,
+.supervisor-messages .messaging-ui__message {
+  overflow-wrap: anywhere;
+}
+
+.supervisor-messages .messaging-ui__thread-empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: auto;
+  font-size: 16px;
+  text-align: center;
+}
+
+.supervisor-messages .messaging-ui__thread-empty p {
+  color: #56615d;
+  font-size: 14px;
+}
+
+.supervisor-messages .messaging-ui__composer {
+  padding: 12px 16px;
+}
+
+.supervisor-messages .messaging-ui__composer textarea {
+  min-height: 52px;
+  font-size: 16px;
+}
+
+@media (max-width: 960px) {
+  .supervisor-messages .messaging-ui__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .supervisor-messages .messaging-ui__layout:not(.has-selection) .messaging-ui__thread,
+  .supervisor-messages .messaging-ui__layout.has-selection .messaging-ui__conversations {
+    display: none;
+  }
+
+  .supervisor-messages .messaging-ui__conversations {
+    border: 0;
+  }
+
+  .supervisor-messages .messaging-ui__conversation-list {
+    display: block;
+    max-height: none;
+    overflow-x: hidden;
+  }
+
+  .supervisor-messages .messaging-ui__conversation {
+    min-width: 0;
+  }
+
+  .supervisor-messages .messaging-ui__back-button {
+    display: inline-block;
+    min-height: 40px;
+    padding: 0 4px;
+    color: #187957;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .supervisor-messages {
+    height: max(420px, calc(100dvh - 270px));
+  }
+
+  .supervisor-messages .messaging-page__heading {
+    margin-bottom: 10px;
+  }
+
+  .supervisor-messages .messaging-ui__thread-heading,
+  .supervisor-messages .messaging-ui__history {
+    padding: 12px;
+  }
+
+  .supervisor-messages .messaging-ui__message {
+    max-width: 90%;
+  }
+}

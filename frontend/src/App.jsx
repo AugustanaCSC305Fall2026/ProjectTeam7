@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { createHashRouter, Link, RouterProvider } from "react-router-dom";
+import { createHashRouter, Link, Navigate, RouterProvider } from "react-router-dom";
 
 import Login from "./pages/Login";
 import CreateAccount from "./pages/CreateAccount";
@@ -14,9 +14,6 @@ import RoleProtectedRoute from "./components/RoleProtectedRoute";
 import SupervisorLayout from "./components/SupervisorLayout";
 import SupervisorDashboard from "./pages/SupervisorDashboard";
 import SupervisorCorrections from "./pages/SupervisorCorrections";
-import SupervisorSchedule from "./pages/SupervisorSchedule";
-import SupervisorAvailability from "./pages/SupervisorAvailability";
-import SupervisorAssignments from "./pages/SupervisorAssignments";
 import SupervisorJobs from "./pages/SupervisorJobs";
 import Availability from "./pages/Availability";
 import ManagerMessages from "./pages/ManagerMessages";
@@ -192,25 +189,13 @@ const router = createHashRouter([
         </section>
       ),
     },
-    {
-      path: "schedule",
-      element: <SupervisorSchedule />,
-    },
-    {
-      path: "assignments",
-      element: <SupervisorAssignments />,
-    },
-    {
-      path: "corrections",
-      element: <SupervisorCorrections />,
-    },
+    ...["schedule", "assignments", "corrections", "availability"].map((path) => ({
+      path,
+      element: <Navigate to="/supervisor" replace />,
+    })),
     {
       path: "messages",
       element: <Messages supervisorMode />,
-    },
-    {
-      path: "availability",
-      element: <SupervisorAvailability />,
     },
   ],
 },

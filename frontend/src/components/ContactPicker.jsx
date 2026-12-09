@@ -9,6 +9,7 @@ function ContactPicker({
   id = "contact-picker",
   multiple = false,
   onReportUser,
+  showContactRelationship = true,
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -18,7 +19,8 @@ function ContactPicker({
     ? contacts.filter((contact) => value.includes(contact.id))
     : [];
   const filtered = contacts.filter((contact) => {
-    const text = `${contact.name} ${contact.email || ""} ${contact.relationship || ""}`.toLowerCase();
+    const relationship = showContactRelationship ? contact.relationship : "";
+    const text = `${contact.name} ${contact.email || ""} ${relationship || ""}`.toLowerCase();
     return text.includes(query.toLowerCase());
   });
 
@@ -86,7 +88,12 @@ function ContactPicker({
                   onClick={() => choose(contact)}
                 >
                   <span className="messaging-ui__avatar messaging-ui__avatar--small" aria-hidden="true">{contact.name.charAt(0).toUpperCase()}</span>
-                  <span className="messaging-ui__picker-copy"><strong>{contact.name}</strong><small>{contact.relationship || "Contact"}{contact.email ? ` · ${contact.email}` : ""}</small></span>
+                  <span className="messaging-ui__picker-copy">
+                    <strong>{contact.name}</strong>
+                    {showContactRelationship ? (
+                      <small>{contact.relationship || "Contact"}{contact.email ? ` · ${contact.email}` : ""}</small>
+                    ) : contact.email && <small>{contact.email}</small>}
+                  </span>
                   {multiple && value.includes(contact.id) && <span className="messaging-ui__picker-check" aria-label="Selected">✓</span>}
                 </button>
                 {!multiple && onReportUser && contact.relationship === "Coworker" && (

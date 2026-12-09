@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import api from "../api/backendApi";
 import { loadDashboardResource, startDashboardWrite } from "../api/supervisorDashboardApi";
 import { useToast } from "../components/ToastContext";
@@ -105,7 +104,6 @@ function SupervisorJobs() {
     <section className="supervisor-jobs">
       <div className="supervisor-jobs__heading">
         <h2>Jobs</h2>
-        <Link to="/supervisor/assignments">Job Assignments</Link>
       </div>
 
       <h3>Create New Job</h3>
