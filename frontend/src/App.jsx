@@ -28,6 +28,7 @@ import ManagerCalendar from "./pages/ManagerCalendar";
 import ManagerAvailability from "./pages/ManagerAvailability";
 import ManagerReports from "./pages/ManagerReports";
 import StudentJobs from "./pages/StudentJobs";
+import ProfileSettings from "./pages/ProfileSettings";
 
 const SupervisorManagement = lazy(() => import("./pages/SupervisorManagement"));
 
@@ -109,6 +110,14 @@ const router = createHashRouter([
     element: (
       <ProtectedRoute>
         <StudentJobs />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/profile",
+    element: (
+      <ProtectedRoute>
+        <ProfileSettings />
       </ProtectedRoute>
     ),
   },

@@ -21,7 +21,7 @@ function ManagerLayout() {
       subtitle="Manage your assigned campus job."
       sectionLabel="MANAGE"
       navItems={managerNavItems}
-      showProfileLink={false}
+      showProfileLink
     >
       <Outlet />
     </StudentLayout>
