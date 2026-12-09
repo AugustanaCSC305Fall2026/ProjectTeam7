@@ -172,90 +172,112 @@ async function createShift(event) {
 
   return (
     <section className="manager-shifts">
-      <h2>Employee Shifts</h2>
-      <p className="manager-shifts__intro">
-        View scheduled shifts for employees on your job.
-      </p>
+      <header className="manager-shifts__heading">
+        <div>
+          <p className="manager-shifts__eyebrow">SCHEDULE</p>
+          <h2>Employee shifts</h2>
+          <p className="manager-shifts__intro">
+            Build and review the schedule for your assigned campus job.
+          </p>
+        </div>
+        <div className="manager-shifts__heading-mark" aria-hidden="true">↗</div>
+      </header>
 
       <div className="manager-shifts__job">
-  <strong>Assigned job:</strong>{" "}
-  {setupLoading ? "Loading..." : job?.title || "Job unavailable"}
-</div>
+        <div className="manager-shifts__job-icon" aria-hidden="true">⌂</div>
+        <div>
+          <span className="manager-shifts__label">ASSIGNED JOB</span>
+          <strong>{setupLoading ? "Loading..." : job?.title || "Job unavailable"}</strong>
+        </div>
+      </div>
 
-<form className="manager-shifts__create-form" onSubmit={createShift}>
-  <label>
-    Employee
-    <select
-      value={selectedEmploymentId}
-      onChange={(event) => setSelectedEmploymentId(event.target.value)}
-      disabled={setupLoading || employees.length === 0}
-      required
-    >
-      <option value="">
-        {setupLoading ? "Loading employees..." : "Select an employee"}
-      </option>
-      {employees.map((employee) => (
-        <option key={employee.employmentId} value={employee.employmentId}>
-          {employee.name} ({employee.email})
-        </option>
-      ))}
-    </select>
-  </label>
+      <form className="manager-shifts__create-form" onSubmit={createShift}>
+        <div className="manager-shifts__section-heading">
+          <div>
+            <span className="manager-shifts__label">NEW SHIFT</span>
+            <h3>Create a shift</h3>
+          </div>
+          <p>Assign an employee a date and time.</p>
+        </div>
 
-  <label>
-    Date
-    <input
-      type="date"
-      value={shiftDate}
-      onChange={(event) => setShiftDate(event.target.value)}
-      required
-    />
-  </label>
+        <label className="manager-shifts__field manager-shifts__field--employee">
+          <span>Employee</span>
+          <select
+            value={selectedEmploymentId}
+            onChange={(event) => setSelectedEmploymentId(event.target.value)}
+            disabled={setupLoading || employees.length === 0}
+            required
+          >
+            <option value="">
+              {setupLoading ? "Loading employees..." : "Select an employee"}
+            </option>
+            {employees.map((employee) => (
+              <option key={employee.employmentId} value={employee.employmentId}>
+                {employee.name} ({employee.email})
+              </option>
+            ))}
+          </select>
+        </label>
 
-  <label>
-    Start time
-    <input
-      type="time"
-      value={shiftStartTime}
-      onChange={(event) => setShiftStartTime(event.target.value)}
-      required
-    />
-  </label>
+        <label className="manager-shifts__field manager-shifts__field--date">
+          <span>Date</span>
+          <input
+            type="date"
+            value={shiftDate}
+            onChange={(event) => setShiftDate(event.target.value)}
+            required
+          />
+        </label>
 
-  <label>
-    End time
-    <input
-      type="time"
-      value={shiftEndTime}
-      onChange={(event) => setShiftEndTime(event.target.value)}
-      required
-    />
-  </label>
+        <label className="manager-shifts__field manager-shifts__field--time">
+          <span>Start time</span>
+          <input
+            type="time"
+            value={shiftStartTime}
+            onChange={(event) => setShiftStartTime(event.target.value)}
+            required
+          />
+        </label>
 
-  <label className="manager-shifts__note">
-    Note (optional)
-    <textarea
-      value={shiftNote}
-      onChange={(event) => setShiftNote(event.target.value)}
-      rows="3"
-    />
-  </label>
+        <label className="manager-shifts__field manager-shifts__field--time">
+          <span>End time</span>
+          <input
+            type="time"
+            value={shiftEndTime}
+            onChange={(event) => setShiftEndTime(event.target.value)}
+            required
+          />
+        </label>
 
-  {employees.length === 0 && !setupLoading && (
-    <p>No active employees are available for this job.</p>
-  )}
+        <label className="manager-shifts__note">
+          <span>Note <em>(optional)</em></span>
+          <textarea
+            value={shiftNote}
+            onChange={(event) => setShiftNote(event.target.value)}
+            rows="3"
+          />
+        </label>
 
-  <button
-    type="submit"
-    disabled={setupLoading || creatingShift || employees.length === 0}
-  >
-    {creatingShift ? "Creating..." : "Create Shift"}
-  </button>
-</form>
+        {employees.length === 0 && !setupLoading && (
+          <p className="manager-shifts__form-message">No active employees are available for this job.</p>
+        )}
+
+        <button
+          type="submit"
+          disabled={setupLoading || creatingShift || employees.length === 0}
+        >
+          {creatingShift ? "Creating..." : "Create shift"}
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
 
       <form className="manager-shifts__filters" onSubmit={loadShifts}>
+        <div className="manager-shifts__filter-copy">
+          <span className="manager-shifts__label">SHIFT HISTORY</span>
+          <h3>Review schedule</h3>
+        </div>
         <label>
-          From
+          <span>From</span>
           <input
             type="date"
             value={from}
@@ -265,7 +287,7 @@ async function createShift(event) {
         </label>
 
         <label>
-          Through
+          <span>Through</span>
           <input
             type="date"
             value={to}
@@ -275,7 +297,8 @@ async function createShift(event) {
         </label>
 
         <button type="submit" disabled={loading}>
-          {loading ? "Loading..." : "Load Shifts"}
+          {loading ? "Loading..." : "Load shifts"}
+          <span aria-hidden="true">⌕</span>
         </button>
       </form>
 
@@ -292,21 +315,35 @@ async function createShift(event) {
 
         return (
           <article className="manager-shift-card" key={shift.id}>
-            <div>
-              <h3>{employee?.name || "Employee details unavailable"}</h3>
-              <p>{shift.jobTitle}</p>
+            <div className="manager-shift-card__person">
+              <div className="manager-shift-card__avatar" aria-hidden="true">
+                {(employee?.name || "?").charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <h3>{employee?.name || "Employee details unavailable"}</h3>
+                <p>{shift.jobTitle}</p>
+              </div>
             </div>
 
-            <p>
-              <strong>Start:</strong> {formatDateTime(shift.startAt)}
-            </p>
-            <p>
-              <strong>End:</strong> {formatDateTime(shift.endAt)}
-            </p>
-            <p>
-              <strong>Status:</strong> {shift.status}
-            </p>
-            {shift.note && <p><strong>Note:</strong> {shift.note}</p>}
+            <div className="manager-shift-card__details">
+              <div>
+                <span>START</span>
+                <strong>{formatDateTime(shift.startAt)}</strong>
+              </div>
+              <div>
+                <span>END</span>
+                <strong>{formatDateTime(shift.endAt)}</strong>
+              </div>
+              <div>
+                <span>STATUS</span>
+                <strong className={`manager-shift-card__status manager-shift-card__status--${shift.status?.toLowerCase()}`}>
+                  {shift.status}
+                </strong>
+              </div>
+            </div>
+            {shift.note && (
+              <p className="manager-shift-card__note"><strong>Note</strong>{shift.note}</p>
+            )}
           </article>
         );
       })}
