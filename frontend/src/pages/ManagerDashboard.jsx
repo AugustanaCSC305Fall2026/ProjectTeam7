@@ -74,18 +74,24 @@ function ManagerDashboard() {
 
   return (
     <section className="manager-dashboard">
-      <h2>Manager Dashboard</h2>
-      <p className="manager-dashboard__intro">
-        Manage employees and review work for your assigned job.
-      </p>
+      <header className="manager-page-header manager-dashboard__heading">
+        <div>
+          <p className="manager-page-eyebrow">OVERVIEW</p>
+          <h2>Manager dashboard</h2>
+          <p className="manager-page-subtitle manager-dashboard__intro">
+            Manage employees and review work for your assigned job.
+          </p>
+        </div>
+        <div className="manager-page-mark" aria-hidden="true">↗</div>
+      </header>
 
       {loading && <p>Loading assigned job...</p>}
       {!loading && noJob && <p>No job is currently assigned to your account.</p>}
       {!loading && error && <p className="manager-dashboard__error" role="alert">{error}</p>}
 
       {!loading && !error && !noJob && job && (
-        <article className="manager-job-card">
-          <p className="manager-job-card__label">YOUR ASSIGNED JOB</p>
+        <article className="manager-job-card manager-panel">
+          <p className="manager-job-card__label manager-section-label">YOUR ASSIGNED JOB</p>
           <h3>{job.title}</h3>
           <p>{job.department}</p>
           {job.description && <p>{job.description}</p>}

@@ -32,9 +32,13 @@ function ManagerAvailability() {
 
   return (
     <section className="availability-page">
-      <header className="availability-header">
-        <h2>Employee Availability</h2>
-        <p>View date-specific availability submitted by employees on your roster.</p>
+      <header className="availability-header manager-page-header">
+        <div>
+          <p className="manager-page-eyebrow">TEAM</p>
+          <h2>Employee availability</h2>
+          <p className="manager-page-subtitle">View date-specific availability submitted by employees on your roster.</p>
+        </div>
+        <div className="manager-page-mark" aria-hidden="true">↗</div>
       </header>
       {loading && <div className="availability-empty" role="status">Loading availability…</div>}
       {!loading && error && <div className="availability-message availability-error" role="alert">{error}</div>}

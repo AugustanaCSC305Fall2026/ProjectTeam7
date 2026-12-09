@@ -151,11 +151,12 @@ function ManagerCalendar() {
 
     return (
         <section className="calendar-card">
-            <div className="calendar-heading">
+            <div className="calendar-heading manager-page-header">
                 <div>
-                    <span className="calendar-label">EMPLOYEE SCHEDULE</span>
-                    <h2>Manager Calendar</h2>
+                    <span className="calendar-label manager-page-eyebrow">EMPLOYEE SCHEDULE</span>
+                    <h2>Manager calendar</h2>
                 </div>
+                <div className="manager-page-mark" aria-hidden="true">↗</div>
             </div>
 
             {error && <p className="calendar-error">{error}</p>}

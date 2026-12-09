@@ -4,16 +4,15 @@
   margin: 0 auto;
 }
 
-.manager-reports__heading { margin-bottom: 22px; }
-.manager-reports__heading h2 { margin: 0 0 8px; color: #244f86; }
-.manager-reports__heading p { margin: 0; color: #7b8581; }
+.manager-reports__heading { margin-bottom: 24px; }
+.manager-reports__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 .manager-reports__error,
 .manager-reports__empty,
 .manager-reports__detail,
 .manager-reports__item {
   padding: 14px 16px;
   border: 1px solid #e0e6e2;
-  border-radius: 9px;
+  border-radius: 16px;
   background: #fff;
 }
 .manager-reports__error { color: #a64242; background: #fff1f1; }

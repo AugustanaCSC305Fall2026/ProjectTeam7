@@ -101,8 +101,12 @@ function ManagerReports() {
   return (
     <section className="manager-reports">
       <header className="manager-reports__heading">
-        <h2>Employee Reports</h2>
-        <p>Review reports assigned to your managed job.</p>
+        <div>
+          <p className="manager-page-eyebrow">FOLLOW-UP</p>
+          <h2>Employee reports</h2>
+          <p className="manager-page-subtitle">Review reports assigned to your managed job.</p>
+        </div>
+        <div className="manager-page-mark" aria-hidden="true">↗</div>
       </header>
       {error && <p className="manager-reports__error" role="alert">{error}</p>}
       {loading ? <p role="status">Loading reports…</p> : reports.length === 0 ? (

@@ -107,8 +107,12 @@ function ManagerApplications() {
   return (
     <section className="manager-applications">
       <header className="manager-applications__heading">
-        <h2>Applications</h2>
-        <p>Review applicants for your assigned job.</p>
+        <div>
+          <p className="manager-page-eyebrow">HIRING</p>
+          <h2>Applications</h2>
+          <p className="manager-page-subtitle">Review applicants for your assigned job.</p>
+        </div>
+        <div className="manager-page-mark" aria-hidden="true">↗</div>
       </header>
 
       <QuestionnaireEditor />

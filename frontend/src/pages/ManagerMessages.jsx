@@ -117,9 +117,11 @@ function ManagerMessages() {
 
   return (
     <section className="manager-messages messaging-page">
-      <div className="messaging-page__heading">
-        <h2>Messages</h2>
-        <p>Message employees directly or keep your team in sync with a group chat.</p>
+      <div className="messaging-page__heading manager-page-header manager-messages__heading">
+        <div>
+          <p className="manager-page-eyebrow">TEAM COMMUNICATION</p>
+          <h2>Messages</h2>
+          <p className="manager-page-subtitle">Message employees directly or keep your team in sync with a group chat.</p>
         <p className={`messaging-page__connection messaging-page__connection--${messaging.connectionStatus}`} role="status">
           {messaging.connectionStatus === "connected"
             ? "Live updates connected"
@@ -127,6 +129,8 @@ function ManagerMessages() {
               ? "Connecting live updates…"
               : "Live updates disconnected. Messages can still be sent."}
         </p>
+        </div>
+        <div className="manager-page-mark" aria-hidden="true">↗</div>
       </div>
       {messaging.error && (
         <div className="messaging-page__alert" role="alert" aria-live="assertive">

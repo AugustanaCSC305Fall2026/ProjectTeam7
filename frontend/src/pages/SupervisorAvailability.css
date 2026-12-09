@@ -1,6 +1,6 @@
 .availability-page {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .availability-header h2 {
@@ -8,15 +8,29 @@
   color: #174b83;
 }
 
-.availability-header p {
+.availability-header.manager-page-header > div:first-child {
+  min-width: 0;
+}
+
+.availability-header.manager-page-header p {
   margin: 0.5rem 0 0;
   color: #74817d;
 }
 
+.availability-header.manager-page-header .manager-page-eyebrow {
+  margin: 0 0 8px;
+  color: #17805c;
+}
+
+.availability-header.manager-page-header .manager-page-subtitle {
+  margin: 0;
+  color: #7b8581;
+}
+
 .availability-empty {
-  padding: 1.5rem;
+  padding: 2rem 1.5rem;
   border: 1px solid #dce5e1;
-  border-radius: 8px;
+  border-radius: 16px;
   background: #fff;
   color: #687570;
   text-align: center;
@@ -24,10 +38,11 @@
 
 .availability-message,
 .availability-card {
-  padding: 1.25rem;
+  padding: 1.5rem;
   border: 1px solid #dce5e1;
-  border-radius: 8px;
+  border-radius: 16px;
   background: #fff;
+  box-shadow: 0 8px 24px rgba(35, 65, 52, 0.045);
 }
 
 .availability-error {
@@ -37,11 +52,11 @@
 
 .availability-list {
   display: grid;
-  gap: 1rem;
+  gap: 12px;
 }
 
 .availability-card h3 {
-  margin: 0 0 0.75rem;
+  margin: 0 0 12px;
   color: #174b83;
 }
 
@@ -51,5 +66,12 @@
 }
 
 .availability-card li + li {
-  margin-top: 0.4rem;
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  .availability-message,
+  .availability-card {
+    padding: 1.25rem;
+  }
 }

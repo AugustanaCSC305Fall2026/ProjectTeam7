@@ -1,4 +1,7 @@
 .student-content:has(.manager-messages) { max-width: none; }
+.manager-messages__heading { margin-bottom: 18px; }
+.manager-messages__heading h2 { margin: 0 0 7px; color: #194278; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.025em; }
+.manager-messages__heading .messaging-page__connection { margin-top: 6px; }
 .manager-messages .messaging-ui__layout { flex: 1; min-height: 0; }
 .manager-messages__new-panel form { display: flex; flex-direction: column; gap: 7px; padding: 10px 0 14px; border-bottom: 1px solid #dfeae3; }
 .manager-messages__new-panel form:last-child { padding-bottom: 0; border-bottom: 0; }

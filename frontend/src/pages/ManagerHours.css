@@ -3,18 +3,20 @@
   color: #194278;
 }
 
-.manager-hours__intro,
 .manager-hours__employee-header p {
   color: #7b8581;
 }
+
+.manager-hours__heading { margin-bottom: 24px; }
 
 .manager-hours__employee {
   margin-top: 18px;
   padding: 20px;
   border: 1px solid #e3e7e4;
-  border-radius: 10px;
+  border-radius: 16px;
   background: #ffffff;
   min-width: 0;
+  box-shadow: 0 8px 24px rgba(35, 65, 52, 0.045);
 }
 
 .manager-hours__employee-header {

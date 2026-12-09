@@ -162,10 +162,16 @@ function ManagerHours() {
 
   return (
     <section className="manager-hours">
-      <h2>Employee Hours</h2>
-      <p className="manager-hours__intro">
-        Review recorded time entries for employees on your job.
-      </p>
+      <header className="manager-page-header manager-hours__heading">
+        <div>
+          <p className="manager-page-eyebrow">PAYROLL</p>
+          <h2>Employee hours</h2>
+          <p className="manager-page-subtitle manager-hours__intro">
+            Review recorded time entries for employees on your job.
+          </p>
+        </div>
+        <div className="manager-page-mark" aria-hidden="true">↗</div>
+      </header>
 
       {loading && <p>Loading employee hours...</p>}
       {!loading && error && (

@@ -132,14 +132,29 @@ function ManagerEmployees() {
 
   return (
     <section className="manager-employees">
-      <h2>Employees</h2>
-      <p className="manager-employees__intro">
-        Manage employees assigned to your job.
-      </p>
+      <header className="manager-page-header manager-employees__heading">
+        <div>
+          <p className="manager-page-eyebrow">TEAM</p>
+          <h2>Employees</h2>
+          <p className="manager-page-subtitle manager-employees__intro">
+            Manage employees assigned to your job.
+          </p>
+        </div>
+        <div className="manager-page-mark" aria-hidden="true">↗</div>
+      </header>
 
       {error && <p className="manager-employees__error" role="alert">{error}</p>}
 
-      <form className="manager-employee-form" onSubmit={handleAdd}>
+      <form className="manager-employee-form manager-panel" onSubmit={handleAdd}>
+        <div className="manager-panel-heading">
+          <div>
+            <span className="manager-section-label">ADD EMPLOYEE</span>
+            <h3>Add to your roster</h3>
+            <p className="manager-employee-form__helper">
+              Assign an employee and set their hourly rate.
+            </p>
+          </div>
+        </div>
         <label>
           Employee
           <select
@@ -180,7 +195,12 @@ function ManagerEmployees() {
       </form>
 
       <section className="manager-employee-list">
-        <h3>Active roster</h3>
+        <div className="manager-panel-heading manager-employee-list__heading">
+          <div>
+            <span className="manager-section-label">ACTIVE ROSTER</span>
+            <h3>Current employees</h3>
+          </div>
+        </div>
 
         {loading ? (
           <p>Loading employees...</p>
@@ -189,12 +209,12 @@ function ManagerEmployees() {
         ) : (
           employees.map((employee) => (
             <article className="manager-employee-card" key={employee.employmentId}>
-              <div>
+              <div className="manager-employee-card__identity">
                 <h4>{employee.name}</h4>
                 <p>{employee.email}</p>
               </div>
               {pendingRemoval?.employmentId === employee.employmentId ? (
-              <div>
+              <div className="manager-employee-card__actions">
                 <span>Deactivate {employee.name}?</span>
                 <button
                   type="button"
@@ -212,13 +232,15 @@ function ManagerEmployees() {
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setPendingRemoval(employee)}
-                disabled={removingId !== ""}
-              >
-                Deactivate
-              </button>
+              <div className="manager-employee-card__actions">
+                <button
+                  type="button"
+                  onClick={() => setPendingRemoval(employee)}
+                  disabled={removingId !== ""}
+                >
+                  Deactivate
+                </button>
+              </div>
             )}
             </article>
           ))
