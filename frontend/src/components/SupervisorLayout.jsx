@@ -16,7 +16,7 @@ function SupervisorLayout({ children }) {
       sectionLabel="MANAGE"
       navItems={supervisorNavItems}
       navLabel="Administrator navigation"
-      showProfileLink={false}
+      showProfileLink
     >
       {children || <Outlet />}
     </StudentLayout>

@@ -173,7 +173,7 @@ const handleNotificationToggle = async (event) => {
 
     try {
         await backendApi.put(
-            "/users/notifications",
+            "/auth/notifications",
             {
                 shiftEmailNotifications: enabled
             }

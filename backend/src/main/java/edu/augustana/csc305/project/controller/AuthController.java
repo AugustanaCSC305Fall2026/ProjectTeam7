@@ -13,6 +13,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import edu.augustana.csc305.project.dto.NotificationPreferenceRequest;
+import edu.augustana.csc305.project.dto.ChangePasswordRequest;
+import edu.augustana.csc305.project.dto.ProfileUpdateRequest;
+import edu.augustana.csc305.project.dto.UserProfileDto;
+import edu.augustana.csc305.project.security.AuthenticatedUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.bson.types.ObjectId;
 
 import java.util.List;
 import java.util.Locale;
@@ -89,11 +95,79 @@ public class AuthController {
         // JWT logout is client-side token disposal for the MVP.
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<?> getProfile(@AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
+        return findAuthenticatedUser(authenticatedUser)
+                .<ResponseEntity<?>>map(user -> ResponseEntity.ok(toProfileDto(user)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("USER_NOT_FOUND"));
+    }
+
+    @PatchMapping("/me")
+    public ResponseEntity<?> updateProfile(
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+            @RequestBody ProfileUpdateRequest request) {
+        var user = findAuthenticatedUser(authenticatedUser);
+        if (user.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("USER_NOT_FOUND");
+        }
+
+        String firstName = clean(request.firstName());
+        String lastName = clean(request.lastName());
+        if (firstName.isBlank() || lastName.isBlank()) {
+            return ResponseEntity.badRequest().body("INVALID_PROFILE_DATA");
+        }
+
+        User updated = user.get();
+        updated.setFirstName(firstName);
+        updated.setLastName(lastName);
+        updated.setName(String.join(" ", firstName, lastName));
+        userRepository.updateUser(updated);
+        return ResponseEntity.ok(toProfileDto(updated));
+    }
+
     @PutMapping("/notifications")
     public ResponseEntity<?> updateNotifications(
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
             @RequestBody NotificationPreferenceRequest request) {
+        var user = findAuthenticatedUser(authenticatedUser);
+        if (user.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("USER_NOT_FOUND");
+        }
 
-        return ResponseEntity.ok().build();
+        User updated = user.get();
+        updated.setShiftEmailNotifications(request.shiftEmailNotifications());
+        userRepository.updateUser(updated);
+        return ResponseEntity.ok(toProfileDto(updated));
+    }
+
+    @PutMapping("/password")
+    public ResponseEntity<?> changePassword(
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+            @RequestBody ChangePasswordRequest request) {
+        var user = findAuthenticatedUser(authenticatedUser);
+        if (user.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("USER_NOT_FOUND");
+        }
+        if (request.currentPassword() == null || request.newPassword() == null
+                || request.newPassword().length() < 8) {
+            return ResponseEntity.badRequest().body("INVALID_PASSWORD_DATA");
+        }
+        if (!passwordEncoder.matches(request.currentPassword(), user.get().getPasswordHash())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("CURRENT_PASSWORD_INCORRECT");
+        }
+
+        User updated = user.get();
+        updated.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.updateUser(updated);
+        return ResponseEntity.noContent().build();
+    }
+
+    private java.util.Optional<User> findAuthenticatedUser(AuthenticatedUser authenticatedUser) {
+        if (authenticatedUser == null || authenticatedUser.id() == null
+                || !ObjectId.isValid(authenticatedUser.id())) {
+            return java.util.Optional.empty();
+        }
+        return userRepository.findById(new ObjectId(authenticatedUser.id()));
     }
 
     private UserDto toUserDto(User user) {
@@ -106,6 +180,19 @@ public class AuthController {
             lastName = nameParts.length > 1 ? nameParts[1] : "";
         }
         return new UserDto(user.getId().toHexString(), firstName, lastName, user.getRoles(), user.isShiftEmailNotifications()) ;
+    }
+
+    private UserProfileDto toProfileDto(User user) {
+        String firstName = user.getFirstName();
+        String lastName = user.getLastName();
+        if (firstName == null && lastName == null) {
+            String[] nameParts = user.getName() == null ? new String[]{"", ""}
+                    : user.getName().trim().split("\\s+", 2);
+            firstName = nameParts.length > 0 ? nameParts[0] : "";
+            lastName = nameParts.length > 1 ? nameParts[1] : "";
+        }
+        return new UserProfileDto(user.getId().toHexString(), firstName, lastName,
+                user.getEmail(), user.getRoles(), user.isShiftEmailNotifications());
     }
 
     private String clean(String value) {
