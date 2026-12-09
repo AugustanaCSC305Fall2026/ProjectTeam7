@@ -2,6 +2,15 @@ import { useEffect, useState } from "react";
 import api from "../api/backendApi";
 import "./SupervisorAvailability.css";
 
+const formatDate = (date) => {
+  const parsed = new Date(`${date}T12:00:00`);
+  return Number.isNaN(parsed.getTime())
+    ? date
+    : new Intl.DateTimeFormat(undefined, {
+      month: "short", day: "numeric", year: "numeric",
+    }).format(parsed);
+};
+
 function SupervisorAvailability() {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,8 +65,8 @@ function SupervisorAvailability() {
               {employee.windows?.length ? (
                 <ul>
                   {employee.windows.map((window, index) => (
-                    <li key={`${window.dayOfWeek}-${window.startTime}-${index}`}>
-                      <strong>{window.dayOfWeek}</strong>
+                    <li key={`${window.date}-${window.startTime}-${index}`}>
+                      <strong>{formatDate(window.date)}</strong>
                       {" · "}
                       {window.startTime}–{window.endTime}
                     </li>

@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from "react";
 import backendApi from "../api/backendApi";
 import StudentLayout from "../components/StudentLayout";
+import { useToast } from "../components/ToastContext";
 import "./Calendar.css";
 
 function Calendar() {
+    const { showToast } = useToast();
     const [shifts, setShifts] = useState([]);
     const [error, setError] = useState("");
     const [currentMonth, setCurrentMonth] = useState(new Date());
     const [userEvents, setUserEvents] = useState([]);
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    const [shareCalendar, setShareCalendar] =  useState(user?.sharePersonalCalendarWithManagers ?? true);
+    const [eventLoadError, setEventLoadError] = useState("");
     const [showEventModal, setShowEventModal] = useState(false);
     const [editingEventId, setEditingEventId] = useState(null);
     const [eventError, setEventError] = useState("");
@@ -45,11 +50,12 @@ function Calendar() {
 
 const loadUserEvents = async () => {
     try {
+        setEventLoadError("");
         const response = await backendApi.get("/user-events");
         setUserEvents(response.data);
     } catch (err) {
         console.error(err);
-        setEventError("Unable to load your events.");
+        setEventLoadError("Unable to load your events.");
     }
 };
 
@@ -75,6 +81,7 @@ const startEditingEvent = (event) => {
 
 const addEvent = async (e) => {
     e.preventDefault();
+    const wasEditing = Boolean(editingEventId);
 
     try {
         setEventError("");
@@ -106,10 +113,14 @@ const addEvent = async (e) => {
     setEditingEventId(null);
     setShowEventModal(false);
     await loadUserEvents();
+    showToast(wasEditing ? "Event updated." : "Event added.", "success");
 
     } catch (err) {
         console.error(err);
-        setEventError(editingEventId ? "Unable to update event." : "Unable to create event.");
+        showToast(
+            wasEditing ? "Unable to update event. Try again." : "Unable to add event. Try again.",
+            "error",
+        );
     }
 };
 const deleteEvent = async (id) => {
@@ -119,10 +130,11 @@ const deleteEvent = async (id) => {
         await backendApi.delete(`/user-events/${id}`);
 
         await loadUserEvents();
+        showToast("Event removed.", "success");
 
     } catch (err) {
         console.error(err);
-        setEventError("Unable to delete event.");
+        showToast("Unable to remove event. Try again.", "error");
     }
 };
 
@@ -186,15 +198,42 @@ const deleteEvent = async (id) => {
     const nextMonth = () => {
         setCurrentMonth(new Date(year, month + 1, 1));
     };
+const handleCalendarPrivacyToggle = async (event) => {
 
+    const enabled = event.target.checked;
+    setShareCalendar(enabled);
+
+    const updatedUser = {...user,sharePersonalCalendarWithManagers: enabled};
+
+    localStorage.setItem("user",JSON.stringify(updatedUser) );
+
+    try {await backendApi.put("/auth/calendar-visibility",
+            {sharePersonalCalendarWithManagers: enabled}  );
+    } catch (err) {console.error(err);}
+};
     return (
         <StudentLayout
             title="Calendar"
             subtitle="View your upcoming work schedule."
         >
+        <section className="calendar-privacy-card">
+            <label>
+                <input
+                    type="checkbox"
+                    checked={shareCalendar}
+                    onChange={handleCalendarPrivacyToggle}
+                />
+                Allow managers to view my personal calendar events
+            </label>
+        </section>
             {error && (
                 <p className="calendar-error">
                     {error}
+                </p>
+            )}
+            {eventLoadError && (
+                <p className="calendar-error" role="alert">
+                    {eventLoadError}
                 </p>
             )}
 

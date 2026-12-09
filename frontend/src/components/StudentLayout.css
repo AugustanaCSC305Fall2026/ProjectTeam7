@@ -179,3 +179,64 @@
     padding-right: 20px;
   }
 }
+
+@media (max-width: 640px) {
+  .student-layout:has(> .student-main > .student-content > :is(.supervisor-dashboard, .supervisor-jobs, .supervisor-messages, .manager-applications, .availability-form-card)) {
+    display: block;
+
+    > .student-sidebar {
+      width: auto;
+      min-height: 0;
+      padding: 12px 20px;
+      border-right: 0;
+      border-bottom: 1px solid #e3e7e4;
+    }
+
+    .student-brand {
+      margin-bottom: 10px;
+    }
+
+    .sidebar-label {
+      display: none;
+    }
+
+    .student-nav,
+    .sidebar-bottom {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .student-nav a {
+      padding: 8px 7px;
+      font-size: 13px;
+    }
+
+    .sidebar-bottom,
+    .semester-info {
+      margin-top: 8px;
+    }
+
+    .semester-info {
+      padding-top: 8px;
+    }
+
+    .logout-button {
+      width: auto;
+    }
+
+    .student-header {
+      min-height: 0;
+      padding-block: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .student-header p {
+      display: none;
+    }
+
+    .student-content {
+      padding-top: 24px;
+    }
+  }
+}

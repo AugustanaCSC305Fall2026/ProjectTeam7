@@ -3,22 +3,20 @@ import StudentLayout from "./StudentLayout";
 
 const supervisorNavItems = [
   { to: "/supervisor", label: "Dashboard", end: true },
+  { to: "/supervisor/jobs", label: "Jobs" },
+  { to: "/supervisor/management", label: "Management" },
   { to: "/supervisor/messages", label: "Messages" },
-  { to: "/supervisor/availability", label: "Availability" },
-  { to: "/supervisor/jobs", label: "Jobs & Management" },
-  { to: "/supervisor/assignments", label: "Job Assignments" },
-  { to: "/supervisor/schedule", label: "Schedule" },
-  { to: "/supervisor/corrections", label: "Time Corrections" },
 ];
 
 function SupervisorLayout({ children }) {
   return (
     <StudentLayout
-      title="Supervisor"
+      title="Administrator"
       subtitle="Manage campus employment."
       sectionLabel="MANAGE"
       navItems={supervisorNavItems}
-      showProfileLink={false}
+      navLabel="Administrator navigation"
+      showProfileLink
     >
       {children || <Outlet />}
     </StudentLayout>

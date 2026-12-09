@@ -2,10 +2,11 @@
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
+  color-scheme: light;
 }
 
 .manager-applications__heading {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .manager-applications__heading h2 {
@@ -16,7 +17,8 @@
 .manager-applications__heading p,
 .manager-applications__state {
   margin: 0;
-  color: #7b8581;
+  color: #56615d;
+  font-size: 14px;
 }
 
 .manager-applications__message,
@@ -38,7 +40,14 @@
 
 .manager-applications__list {
   display: grid;
-  gap: 16px;
+  gap: 12px;
+}
+
+.manager-applications__list > h3,
+.questionnaire-editor > h3 {
+  margin: 0;
+  color: #26322f;
+  font-size: 18px;
 }
 
 .manager-application-card {
@@ -56,13 +65,16 @@
   gap: 16px;
 }
 
-.manager-application-card__header h3 {
-  margin: 0 0 6px;
+.manager-application-card__header h4 {
+  margin: 0 0 2px;
   color: #26322f;
+  font-size: 17px;
+  overflow-wrap: anywhere;
 }
 
 .manager-application-card__header a {
   color: #287f61;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
@@ -93,13 +105,13 @@
 }
 
 .manager-application-card__statement {
-  margin-top: 18px;
-  padding-top: 16px;
+  margin-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid #edf0ee;
 }
 
-.manager-application-card__statement h4 {
-  margin: 0 0 8px;
+.manager-application-card__statement h5 {
+  margin: 0 0 6px;
   color: #56615d;
   font-size: 13px;
 }
@@ -107,6 +119,9 @@
 .manager-application-card__statement p {
   margin: 0;
   color: #3d4945;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
@@ -150,12 +165,194 @@
   margin-top: 16px;
 }
 
+.questionnaire-editor {
+  margin-bottom: 24px;
+}
+
+.questionnaire-editor > h3 {
+  margin-bottom: 10px;
+}
+
+.questionnaire-editor fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.questionnaire-editor legend,
+.questionnaire-editor__prompt,
+.manager-application-card__answers dt {
+  font-weight: 600;
+  color: #56615d;
+  font-size: 13px;
+}
+
+.questionnaire-editor__question {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #edf0ee;
+  border-radius: 8px;
+  background: #f9fbfa;
+}
+
+.questionnaire-editor__prompt {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.questionnaire-editor__prompt textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #d8dedb;
+  border-radius: 6px;
+  background: #fff;
+  color: #26322f;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.questionnaire-editor__prompt textarea:focus {
+  outline: 2px solid #b9dfce;
+  border-color: #17805c;
+}
+
+.questionnaire-editor__controls,
+.questionnaire-editor__actions,
+.questionnaire-editor__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.questionnaire-editor__controls {
+  justify-content: space-between;
+}
+
+.questionnaire-editor__required {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.questionnaire-editor__required input {
+  margin: 0;
+  accent-color: #17805c;
+}
+
+.questionnaire-editor__footer {
+  margin-top: 12px;
+}
+
+.questionnaire-editor button {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid #d8dedb;
+  border-radius: 6px;
+  background: #fff;
+  color: #3d4945;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.questionnaire-editor button:hover:enabled {
+  background: #f0f5f2;
+}
+
+.questionnaire-editor .questionnaire-editor__remove {
+  border-color: #e3c5c5;
+  color: #a64242;
+}
+
+.questionnaire-editor .questionnaire-editor__save {
+  margin-inline-start: auto;
+  padding-inline: 14px;
+  border-color: #17805c;
+  background: #17805c;
+  color: #fff;
+}
+
+.questionnaire-editor .questionnaire-editor__save:hover:enabled {
+  background: #126b4d;
+}
+
+.questionnaire-editor button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.manager-application-card__answers {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.manager-application-card__answers > div {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f7f9f8;
+}
+
+.manager-application-card__answers dd {
+  margin: 2px 0 0;
+  color: #3d4945;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.manager-approval-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(20 31 27 / 45%);
+}
+
+.manager-approval-modal {
+  box-sizing: border-box;
+  width: min(100%, 480px);
+  padding: 24px;
+  border: 1px solid #e0e6e2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 18%);
+}
+
+.manager-approval-modal h2 { margin: 0 0 16px; color: #244f86; }
+.manager-approval-modal p { color: #56615d; }
+.manager-approval-modal form { display: grid; gap: 16px; }
+.manager-approval-modal label { display: grid; gap: 6px; color: #56615d; font-weight: 600; }
+.manager-approval-modal input { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #d8dedb; border-radius: 6px; font: inherit; }
+.manager-approval-modal__error { margin: 0; color: #a64242; }
+.manager-approval-modal__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.manager-approval-modal__actions button { padding: 9px 13px; border: 1px solid #17805c; border-radius: 6px; background: #17805c; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.manager-approval-modal__actions button:first-child { background: #fff; color: #56615d; border-color: #d8dedb; }
+.manager-approval-modal__actions button:disabled { opacity: .6; cursor: wait; }
+
 @media (max-width: 600px) {
   .manager-application-card {
     padding: 16px;
   }
 
   .manager-application-card__header {
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .questionnaire-editor .questionnaire-editor__save {
+    width: 100%;
+    margin-inline-start: 0;
   }
 }

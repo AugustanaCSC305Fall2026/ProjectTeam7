@@ -37,6 +37,15 @@
   white-space: nowrap;
 }
 
+.availability-legacy-note {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #fff8e9;
+  color: #765510;
+  font-size: 13px;
+}
+
 .availability-window-list {
   display: flex;
   flex-direction: column;

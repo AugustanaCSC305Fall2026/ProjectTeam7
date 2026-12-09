@@ -10,6 +10,7 @@ function ConversationList({
   onNew,
   newPanel,
   loading = false,
+  showContactRelationship = true,
 }) {
   const [query, setQuery] = useState("");
   const contactById = new Map(contacts.map((contact) => [contact.id, contact]));
@@ -102,7 +103,7 @@ function ConversationList({
                   <time>{getTime(conversation)}</time>
                 </span>
                 <span className="messaging-ui__conversation-bottomline">
-                  <span>{getRole(conversation)}</span>
+                  {(showContactRelationship || conversation.kind === "group") && <span>{getRole(conversation)}</span>}
                   <span className="messaging-ui__conversation-preview">{conversation.lastMessage || "No messages yet"}</span>
                   {unreadCount > 0 && <b className="messaging-ui__unread">{unreadCount}</b>}
                 </span>

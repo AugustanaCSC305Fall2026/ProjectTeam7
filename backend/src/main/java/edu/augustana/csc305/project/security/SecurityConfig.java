@@ -61,6 +61,7 @@ import java.util.List;
                         .requestMatchers("/api/v1/manager/**").hasRole("MANAGER")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/jobs/**").hasRole("USER")
+                        .requestMatchers("/api/v1/reports/**").hasRole("USER")
                         .anyRequest().authenticated() // All other requests need a token
                 )
                 /*
