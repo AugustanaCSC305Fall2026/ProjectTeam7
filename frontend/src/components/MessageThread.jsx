@@ -13,6 +13,7 @@ function MessageThread({
   onRetry,
   onBack,
   onReportUser,
+  showConversationOptions = true,
 }) {
   const [showReportMenu, setShowReportMenu] = useState(false);
 
@@ -94,7 +95,7 @@ function MessageThread({
               </div>
             )}
           </div>
-        ) : (
+        ) : showConversationOptions && (
           <button className="messaging-ui__more-button" type="button" aria-label="Conversation options">•••</button>
         )}
       </header>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import api from "../api/backendApi";
 import { loadDashboardResource, startDashboardWrite } from "../api/supervisorDashboardApi";
 import { useToast } from "../components/ToastContext";
+import SupervisorManagerDirectory from "./SupervisorManagerDirectory";
 import "./SupervisorJobs.css";
 
 const emptyManagerForm = { firstName: "", lastName: "", email: "", password: "" };
@@ -266,6 +267,14 @@ function SupervisorManagement() {
           {assigning ? "Assigning..." : replacingManager ? "Reassign manager" : "Assign manager"}
         </button>
       </form>
+      <SupervisorManagerDirectory
+        jobs={jobs}
+        jobsLoading={jobsLoading}
+        jobsError={jobsError}
+        managers={managers}
+        managersLoading={managersLoading}
+        managersError={managersError}
+      />
     </section>
   );
 }

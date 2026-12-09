@@ -5,7 +5,6 @@ import ContactPicker from "../components/ContactPicker";
 import MessageThread from "../components/MessageThread";
 import ReportUserModal from "../components/ReportUserModal";
 import StudentLayout from "../components/StudentLayout";
-import SupervisorLayout from "../components/SupervisorLayout";
 import useMessagingConversation from "../components/useMessagingConversation";
 import "./Messages.css";
 
@@ -21,9 +20,13 @@ function Messages({ supervisorMode = false }) {
       api.get("/messages/contacts"),
       api.get("/messages/conversations"),
     ]);
-    setContacts(contactsResponse.data);
+    setContacts(contactsResponse.data.map((contact) =>
+      !supervisorMode && contact.relationship === "Supervisor"
+        ? { ...contact, relationship: "Administrator" }
+        : contact,
+    ));
     setConversations(conversationsResponse.data);
-  }, []);
+  }, [supervisorMode]);
 
   const messaging = useMessagingConversation({
     loadLists,
@@ -61,20 +64,14 @@ function Messages({ supervisorMode = false }) {
       && contact.relationship === "Coworker")
     : null;
 
-  const Layout = supervisorMode ? SupervisorLayout : StudentLayout;
-  const layoutProps = supervisorMode
-    ? {}
-    : { title: "Student", subtitle: "Stay connected with your campus team." };
-
-  return (
-    <Layout {...layoutProps}>
-      <section className="messages-page messaging-page">
+  const page = (
+    <section className={`messages-page messaging-page${supervisorMode ? " supervisor-messages" : ""}`}>
       <div className="messaging-page__heading">
         <div>
           <h2>Messages</h2>
           <p>{supervisorMode
             ? "Message managers, employees, and campus staff."
-            : "Contact your coworkers, managers, and supervisors."}</p>
+            : "Contact your coworkers, managers, and administrators."}</p>
           <p className={`messaging-page__connection messaging-page__connection--${messaging.connectionStatus}`} role="status">
             {messaging.connectionStatus === "connected"
               ? "Live updates connected"
@@ -101,6 +98,7 @@ function Messages({ supervisorMode = false }) {
           onSelect={messaging.openConversation}
           onNew={() => setShowNew(true)}
           loading={messaging.loading}
+          showContactRelationship={!supervisorMode}
           newPanel={showNew && (
             <form className="messaging-ui__new-panel" onSubmit={handleStart}>
               <div className="messaging-ui__new-panel-heading">
@@ -110,6 +108,7 @@ function Messages({ supervisorMode = false }) {
               <label htmlFor="message-recipient">Choose a person</label>
               <ContactPicker contacts={contacts} value={recipientId} onChange={setRecipientId}
                 disabled={messaging.loading || Boolean(messaging.error)} id="message-recipient"
+                showContactRelationship={!supervisorMode}
                 onReportUser={supervisorMode ? undefined : openReport} />
               <button className="messaging-ui__primary-action" type="submit" disabled={!recipientId || messaging.loading || Boolean(messaging.error)}>
                 Start conversation
@@ -129,16 +128,24 @@ function Messages({ supervisorMode = false }) {
           onRetry={() => messaging.sendMessage(messaging.failedBody)}
           onBack={() => messaging.setSelectedConversation(null)}
           onReportUser={selectedCoworker ? () => openReport(selectedCoworker) : undefined}
+          showConversationOptions={!supervisorMode}
         />
       </div>
-      </section>
-      {reportTarget && !supervisorMode && (
+    </section>
+  );
+
+  if (supervisorMode) return page;
+
+  return (
+    <StudentLayout title="Student" subtitle="Stay connected with your campus team.">
+      {page}
+      {reportTarget && (
         <ReportUserModal
           target={reportTarget}
           onClose={() => setReportTarget(null)}
         />
       )}
-    </Layout>
+    </StudentLayout>
   );
 }
 
