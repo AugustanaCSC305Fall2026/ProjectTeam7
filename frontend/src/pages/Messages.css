@@ -2,7 +2,7 @@
 .messages-page .messaging-ui__layout { flex: 1; min-height: 0; }
 
 @media (max-width: 760px) {
-  .messages-page { height: calc(100vh - 150px); }
+  .messages-page { height: calc(100dvh - 150px); min-height: 0; }
   .messages-page .messaging-page__heading h2 { font-size: 24px; }
 }
 

@@ -38,8 +38,8 @@
 
 .student-shift-card {
   display: grid;
-  grid-template-columns: 220px 1fr auto;
-  gap: 28px;
+  grid-template-columns: minmax(170px, 0.8fr) minmax(0, 1fr) auto;
+  gap: var(--app-page-gap);
   align-items: center;
   padding: 20px 14px;
   border-bottom: 1px solid #edf0ee;

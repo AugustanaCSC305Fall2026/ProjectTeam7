@@ -1,5 +1,6 @@
 .supervisor-jobs {
-  max-width: 820px;
+  width: 100%;
+  max-width: var(--app-content-max);
   margin: 0 auto;
   padding: 28px;
   border: 1px solid #e3e7e4;
@@ -28,6 +29,7 @@
 .job-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 18px;
   margin-bottom: 24px;
 }
@@ -80,6 +82,7 @@
   color: #26322f;
   font: inherit;
   box-sizing: border-box;
+  min-height: 40px;
 }
 
 .job-form textarea {

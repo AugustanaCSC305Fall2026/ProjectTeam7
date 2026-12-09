@@ -118,6 +118,7 @@
 .student-main {
   flex: 1;
   min-width: 0;
+  overflow-x: hidden;
 }
 
 .student-header {
@@ -181,10 +182,10 @@
 }
 
 @media (max-width: 640px) {
-  .student-layout:has(> .student-main > .student-content > :is(.supervisor-dashboard, .supervisor-jobs, .supervisor-messages)) {
+  .student-layout {
     display: block;
 
-    > .student-sidebar {
+    .student-sidebar {
       width: auto;
       min-height: 0;
       padding: 12px 20px;
@@ -237,6 +238,7 @@
 
     .student-content {
       padding-top: 24px;
+      padding-bottom: 32px;
     }
   }
 }

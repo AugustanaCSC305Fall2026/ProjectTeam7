@@ -1,6 +1,6 @@
 .manager-applications {
   width: 100%;
-  max-width: 1080px;
+  max-width: var(--app-content-max);
   margin: 0 auto;
 }
 

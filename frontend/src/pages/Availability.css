@@ -61,6 +61,7 @@
   border: 1px solid #edf0ee;
   border-radius: 8px;
   background: #fbfcfb;
+  min-width: 0;
 }
 
 .availability-window label {
@@ -85,6 +86,7 @@
   font: inherit;
   font-size: 13px;
   line-height: 1.2;
+  box-sizing: border-box;
 }
 
 .availability-window select:focus,
@@ -184,6 +186,10 @@
 @media (max-width: 800px) {
   .availability-window {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .availability-remove {
+    justify-self: start;
   }
 
   .availability-remove {

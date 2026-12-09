@@ -13,9 +13,16 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
+  --app-content-max: 1120px;
+  --app-page-gap: 24px;
+  --app-card-padding: 24px;
+  --app-control-height: 40px;
+  --app-border: #e3e7e4;
+  --app-input-border: #d8dedb;
+
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
-  color-scheme: light dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -26,6 +33,29 @@
 
 body {
   margin: 0;
+  min-width: 320px;
+  background: #f7f8f6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color-scheme: light;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
 }
 
 #root {
@@ -55,6 +85,11 @@ h2 {
 
 p {
   margin: 0;
+}
+
+img,
+svg {
+  max-width: 100%;
 }
 
 a {

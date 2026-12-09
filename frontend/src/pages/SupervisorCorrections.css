@@ -69,11 +69,14 @@
 }
 
 .correction-time-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin: 16px 0;
 }
 
 .correction-time-fields label {
-  margin-top: 12px;
+  margin: 0;
 }
 
 .correction-time-fields input {
@@ -119,4 +122,10 @@
   background-color: #ffffff;
   color: #26322f;
   color-scheme: light;
+}
+
+@media (max-width: 640px) {
+  .correction-time-fields {
+    grid-template-columns: 1fr;
+  }
 }

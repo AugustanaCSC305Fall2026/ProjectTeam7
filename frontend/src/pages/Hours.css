@@ -1,7 +1,7 @@
 .hours-top-row {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 20px;
+    gap: var(--app-page-gap);
     margin-bottom: 20px;
 }
 
@@ -54,6 +54,8 @@
 
 .hours-filter-card select {
     width: 100%;
+    height: 40px;
+    box-sizing: border-box;
     padding: 11px 12px;
     border: 1px solid #d8dedb;
     border-radius: 6px;
@@ -92,6 +94,7 @@
 .hours-table {
     width: 100%;
     border-collapse: collapse;
+    min-width: 680px;
 }
 
 .hours-table th {
@@ -110,6 +113,7 @@
     color: #56615d;
     font-size: 13px;
     text-align: left;
+    vertical-align: middle;
 }
 
 .hours-table tbody tr:last-child td {

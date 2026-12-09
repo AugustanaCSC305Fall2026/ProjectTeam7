@@ -14,6 +14,7 @@
   border: 1px solid #e3e7e4;
   border-radius: 10px;
   background: #ffffff;
+  min-width: 0;
 }
 
 .manager-hours__employee-header {
@@ -41,6 +42,7 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  min-width: 720px;
 }
 
 .manager-hours__table th,
@@ -105,6 +107,7 @@
   flex-wrap: wrap;
   align-items: end;
   gap: 12px;
+  min-width: 0;
 }
 
 .manager-hours__edit-row label {
@@ -116,6 +119,8 @@
 }
 
 .manager-hours__edit-row input {
+  height: 40px;
+  box-sizing: border-box;
   padding: 8px;
   border: 1px solid #d8dedb;
   border-radius: 6px;

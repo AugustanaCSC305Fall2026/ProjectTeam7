@@ -13,7 +13,7 @@
   grid-template-columns: minmax(240px, 1fr) minmax(150px, 200px) auto;
   align-items: end;
   gap: 16px;
-  max-width: 980px;
+  max-width: none;
   padding: 20px;
   border: 1px solid #e3e7e4;
   border-radius: 10px;
@@ -58,7 +58,7 @@
 }
 
 .manager-employee-list {
-  max-width: 980px;
+  max-width: none;
   margin-top: 28px;
 }
 

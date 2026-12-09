@@ -9,4 +9,4 @@
 .manager-messages__new-panel label { color: #56615d; font-size: 11px; font-weight: 700; }
 .manager-messages__new-panel input { width: 100%; padding: 9px 10px; border: 1px solid #d8dedb; border-radius: 7px; background: #fff; color: #26322f; font: inherit; font-size: 12px; }
 .manager-messages__new-panel input:focus { outline: 2px solid #b9dfce; border-color: #17805c; }
-@media (max-width: 760px) { .manager-messages { height: calc(100vh - 150px); } }
+@media (max-width: 760px) { .manager-messages { height: calc(100dvh - 150px); min-height: 0; } }

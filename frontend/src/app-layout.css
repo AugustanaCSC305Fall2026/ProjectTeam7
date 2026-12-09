@@ -1,0 +1,69 @@
+/* Shared page alignment conventions. Page-specific CSS keeps the visual identity. */
+.student-content > * {
+  min-width: 0;
+}
+
+.student-content > :is(
+  .availability-form-card,
+  .calendar-card,
+  .shift-section,
+  .shift-history-card,
+  .hours-top-row,
+  .dashboard-grid,
+  .student-jobs,
+  .manager-dashboard,
+  .manager-employees,
+  .manager-hours,
+  .manager-shifts,
+  .manager-applications,
+  .manager-reports,
+  .supervisor-dashboard,
+  .supervisor-jobs,
+  .supervisor-assignments,
+  .supervisor-corrections,
+  .supervisor-schedule,
+  .availability-page
+) {
+  width: 100%;
+  max-width: var(--app-content-max);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.student-content > :is(.availability-form-card, .calendar-card, .shift-section, .shift-history-card) {
+  overflow: hidden;
+}
+
+.student-content table {
+  max-width: 100%;
+}
+
+.student-content :is(input, select, textarea) {
+  max-width: 100%;
+}
+
+@media (max-width: 800px) {
+  .student-content > :is(
+    .availability-form-card,
+    .calendar-card,
+    .shift-section,
+    .shift-history-card,
+    .hours-top-row,
+    .dashboard-grid,
+    .student-jobs,
+    .manager-dashboard,
+    .manager-employees,
+    .manager-hours,
+    .manager-shifts,
+    .manager-applications,
+    .manager-reports,
+    .supervisor-dashboard,
+    .supervisor-jobs,
+    .supervisor-assignments,
+    .supervisor-corrections,
+    .supervisor-schedule,
+    .availability-page
+  ) {
+    max-width: none;
+  }
+}

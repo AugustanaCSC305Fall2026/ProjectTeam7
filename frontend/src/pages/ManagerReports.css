@@ -1,6 +1,6 @@
 .manager-reports {
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--app-content-max);
   margin: 0 auto;
 }
 
@@ -18,7 +18,7 @@
 }
 .manager-reports__error { color: #a64242; background: #fff1f1; }
 .manager-reports__empty { color: #7b8581; text-align: center; }
-.manager-reports__layout { display: grid; grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
+.manager-reports__layout { display: grid; grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.5fr); gap: 16px; align-items: stretch; }
 .manager-reports__list { display: grid; gap: 10px; }
 .manager-reports__item { display: grid; gap: 7px; color: #687570; font: inherit; text-align: left; cursor: pointer; }
 .manager-reports__item:hover,
@@ -30,7 +30,7 @@
 .manager-reports__status--to_be_addressed { background: #fff3d9; color: #815d12; }
 .manager-reports__status--addressed { background: #e6f3ed; color: #187957; }
 .manager-reports__status--dismissed { background: #fff1f1; color: #a64242; }
-.manager-reports__detail { min-height: 220px; }
+.manager-reports__detail { min-height: 220px; min-width: 0; }
 .manager-reports__detail-heading h3 { margin: 0 0 16px; color: #26322f; }
 .manager-reports__detail dl { display: grid; gap: 13px; margin: 0 0 18px; }
 .manager-reports__detail dl > div { display: grid; grid-template-columns: minmax(115px, 0.4fr) 1fr; gap: 12px; }
